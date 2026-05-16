@@ -1,0 +1,51 @@
+<!-- templates/orders/payment_demo.html -->
+{% extends 'base.html' %}
+{% load static %}
+{% load custom_filters %}
+
+{% block content %}
+<div class="payment-page">
+    <div class="payment-card">
+        <div class="payment-logo">GoPayFast</div>
+        
+        <div class="demo-notice">
+            <strong>⚠️ DEMO MODE</strong><br>
+            This is a simulated payment gateway for testing purposes.
+        </div>
+        
+        <div class="payment-amount">{{ order.total_amount|currency }}</div>
+        <div class="payment-order-id">Order: #{{ order.order_number }}</div>
+        
+        <div class="payment-details">
+            <div class="order-info-row">
+                <span class="order-info-label">Merchant</span>
+                <span class="order-info-value">{{ site_settings.site_name }}</span>
+            </div>
+            <div class="order-info-row">
+                <span class="order-info-label">Payment Ref</span>
+                <span class="order-info-value">{{ payment_ref }}</span>
+            </div>
+        </div>
+        
+        <form method="POST" action="{% url 'customers:payment_callback' %}" class="payment-actions">
+            {% csrf_token %}
+            <input type="hidden" name="order_number" value="{{ order.order_number }}">
+            <input type="hidden" name="payment_ref" value="{{ payment_ref }}">
+            
+            <button type="submit" name="status" value="success" class="btn btn-success btn-lg btn-block">
+                ✓ Simulate Successful Payment
+            </button>
+            
+            <button type="submit" name="status" value="failed" class="btn btn-danger btn-lg btn-block">
+                ✕ Simulate Failed Payment
+            </button>
+        </form>
+        
+        <div class="payment-footer mt-6">
+            <p class="text-muted text-center" style="font-size: 12px;">
+                In production, this would redirect to the actual GoPayFast payment gateway.
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

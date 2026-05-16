@@ -1,0 +1,102 @@
+<!-- templates/cart/partials/cart_items.html -->
+{% load custom_filters %}
+
+{% if cart_items %}
+<table class="cart-table">
+    <thead>
+        <tr>
+            <th>Product</th>
+            <th>Price</th>
+            <th>Quantity</th>
+            <th>Total</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in cart_items %}
+        <tr id="cart-item-{{ item.product.id }}">
+            <td data-label="Product">
+                <div class="cart-item-info">
+                    <div class="cart-item-image">
+                        <a href="{{ item.product.get_absolute_url }}">
+                            {% if item.product.image %}
+                            <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}">
+                            {% endif %}
+                        </a>
+                    </div>
+                    <div class="cart-item-details">
+                        <h4><a href="{{ item.product.get_absolute_url }}">{{ item.product.name }}</a></h4>
+                        <span class="cart-item-sku">SKU: {{ item.product.sku }}</span>
+                        {% if not item.in_stock %}
+                        <div class="stock-warning">
+                            <svg viewBox="0 0 24 24" width="14" height="14">
+                                <path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z" fill="currentColor"/>
+                            </svg>
+                            <span>Only {{ item.max_quantity }} available</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </td>
+            <td data-label="Price">
+                <span class="cart-item-price">{{ item.price|currency }}</span>
+            </td>
+            <td data-label="Quantity">
+                <div class="quantity-input-group">
+                    <button type="button" class="qty-btn qty-minus"
+                            hx-post="{% url 'customers:cart_update' item.product.id %}"
+                            hx-vals='{"quantity": "{{ item.quantity|add:"-1" }}"}'
+                            hx-target="#cart-items-container"
+                            hx-swap="innerHTML"
+                            {% if item.quantity <= 1 %}disabled{% endif %}>−</button>
+                    <input type="number" 
+                           value="{{ item.quantity }}" 
+                           min="1" 
+                           max="{{ item.max_quantity }}" 
+                           class="qty-input"
+                           hx-post="{% url 'customers:cart_update' item.product.id %}"
+                           hx-trigger="change"
+                           hx-target="#cart-items-container"
+                           hx-swap="innerHTML"
+                           hx-include="this"
+                           name="quantity">
+                    <button type="button" class="qty-btn qty-plus"
+                            hx-post="{% url 'customers:cart_update' item.product.id %}"
+                            hx-vals='{"quantity": "{{ item.quantity|add:"1" }}"}'
+                            hx-target="#cart-items-container"
+                            hx-swap="innerHTML"
+                            {% if item.quantity >= item.max_quantity %}disabled{% endif %}>+</button>
+                </div>
+            </td>
+            <td data-label="Total">
+                <span class="cart-item-total">{{ item.total_price|currency }}</span>
+            </td>
+            <td>
+                <button type="button" 
+                        class="remove-btn"
+                        hx-post="{% url 'customers:cart_remove' item.product.id %}"
+                        hx-target="#cart-items-container"
+                        hx-swap="innerHTML"
+                        hx-confirm="Remove this item from cart?"
+                        aria-label="Remove item">
+                    <svg viewBox="0 0 24 24" width="20" height="20">
+                        <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z" fill="currentColor"/>
+                    </svg>
+                </button>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<div class="cart-actions-bottom">
+    <a href="{% url 'customers:product_list' %}" class="btn btn-outline">
+        ← Continue Shopping
+    </a>
+</div>
+{% else %}
+<div class="cart-empty">
+    <p>Your cart is empty.</p>
+    <a href="{% url 'customers:product_list' %}" class="btn btn-primary">Continue Shopping</a>
+</div>
+{% endif %}

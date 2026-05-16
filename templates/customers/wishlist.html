@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load custom_filters %}
+
+{% block content %}
+<div class="wishlist-page">
+    <div class="container">
+
+        <!-- Breadcrumbs -->
+        <nav class="breadcrumbs mb-6 animate-fade-in">
+            <a href="{% url 'customers:home' %}">Home</a>
+            <span class="divider">/</span>
+            <a href="{% url 'customers:dashboard' %}">Dashboard</a>
+            <span class="divider">/</span>
+            <span class="current">Wishlist</span>
+        </nav>
+
+        <div class="dashboard-layout">
+            <!-- Sidebar -->
+            {% include 'customers/partials/dashboard_sidebar.html' %}
+
+            <!-- Main Content -->
+            <div class="dashboard-content animate-fade-up">
+                <div class="dashboard-header">
+                    <h1 class="dashboard-title">My Wishlist</h1>
+                    <p class="text-muted">Explore items you've saved for later.</p>
+                </div>
+
+                {% if wishlist_items %}
+                <div class="wishlist-grid stagger-1">
+                    {% for item in wishlist_items %}
+                    <div class="wishlist-item animate-fade-in" id="wishlist-item-{{ item.product.id }}"
+                        style="animation-delay: {{ forloop.counter|multiply:0.1 }}s">
+                        <a href="javascript:void(0)" class="item-remove"
+                            hx-post="{% url 'customers:wishlist_toggle' item.product.id %}"
+                            hx-target="#wishlist-item-{{ item.product.id }}" hx-swap="outerHTML"
+                            title="Remove from wishlist">
+                            ×
+                        </a>
+
+                        <div class="item-image-wrapper">
+                            {% if item.product.image %}
+                            <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}">
+                            {% else %}
+                            <div
+                                class="bg-gray-100 w-100 h-100 d-flex align-items-center justify-content-center text-gray-400">
+                                <svg viewBox="0 0 24 24" width="48" height="48">
+                                    <path
+                                        d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"
+                                        fill="currentColor" />
+                                </svg>
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="item-body">
+                            <h3 class="item-title">
+                                <a href="{{ item.product.get_absolute_url }}">{{ item.product.name }}</a>
+                            </h3>
+                            <div class="item-price">
+                                {% if item.product.discounted_price %}
+                                <span class="price-new">{{ item.product.discounted_price|currency }}</span>
+                                <span class="price-old">{{ item.product.price|currency }}</span>
+                                {% else %}
+                                <span class="price-new">{{ item.product.price|currency }}</span>
+                                {% endif %}
+                            </div>
+
+                            {% if item.product.is_in_stock %}
+                            <form hx-post="{% url 'customers:cart_add' item.product.id %}"
+                                hx-target="#mini-cart-dropdown" hx-swap="innerHTML">
+                                {% csrf_token %}
+                                <input type="hidden" name="quantity" value="1">
+                                <button type="submit" class="btn btn-primary btn-sm btn-block rounded-lg">Add to
+                                    Cart</button>
+                            </form>
+                            {% else %}
+                            <button class="btn btn-secondary btn-sm btn-block rounded-lg" disabled>Out of Stock</button>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-state-container animate-fade-up mt-8">
+                    <div class="empty-state-icon">
+                        <svg viewBox="0 0 24 24" width="80" height="80">
+                            <path
+                                d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"
+                                fill="currentColor" />
+                        </svg>
+                    </div>
+                    <h2 class="font-bold text-xl mb-2">Your wishlist is empty</h2>
+                    <p class="text-muted mb-6">Save items you love to buy later.</p>
+                    <a href="{% url 'customers:product_list' %}" class="btn btn-primary px-8">Browse Products</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

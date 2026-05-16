@@ -1,0 +1,47 @@
+<!-- templates/orders/order_failed.html -->
+{% extends 'base.html' %}
+{% load static %}
+{% load custom_filters %}
+
+{% block content %}
+<div class="order-failed-page">
+    <div class="failed-icon">
+        <svg viewBox="0 0 24 24" width="48" height="48">
+            <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" fill="currentColor"/>
+        </svg>
+    </div>
+    
+    <h1>Payment Failed</h1>
+    <p>Unfortunately, your payment could not be processed. Please try again or use a different payment method.</p>
+    
+    <div class="order-info-box">
+        <div class="order-info-row">
+            <span class="order-info-label">Order Number</span>
+            <span class="order-info-value">#{{ order.order_number }}</span>
+        </div>
+        <div class="order-info-row">
+            <span class="order-info-label">Total Amount</span>
+            <span class="order-info-value">{{ order.total_amount|currency }}</span>
+        </div>
+        <div class="order-info-row">
+            <span class="order-info-label">Status</span>
+            <span class="order-info-value">
+                <span class="status-badge status-cancelled">Payment Failed</span>
+            </span>
+        </div>
+    </div>
+    
+    <div class="order-failed-actions" style="display: flex; gap: 1rem; justify-content: center; margin-top: 2rem;">
+        <a href="{% url 'customers:payment_initiate' order.order_number %}" class="btn btn-primary btn-lg">
+            Retry Payment
+        </a>
+        <a href="{% url 'customers:cart' %}" class="btn btn-outline">
+            Back to Cart
+        </a>
+    </div>
+    
+    <p class="text-muted mt-6" style="font-size: 14px;">
+        If you continue to experience issues, please contact our support team.
+    </p>
+</div>
+{% endblock %}

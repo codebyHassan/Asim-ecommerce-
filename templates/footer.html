@@ -1,0 +1,70 @@
+<!-- templates/footer.html -->
+<footer class="footer">
+    <div class="container">
+        <div class="footer-grid">
+            <!-- Company Info -->
+            <div class="footer-section">
+                <h3 class="footer-title">{{ site_settings.site_name|default:"ModernShop" }}</h3>
+                <p class="footer-text">{{ site_settings.site_tagline|default:"Your one-stop shop for quality products."}} <br> 
+                    {{ site_settings.site_description|default:"ModernShop is a modern e-commerce platform." }}</p>
+                <div class="footer-contact">
+                    {% if site_settings.contact_email %}
+                    <p><strong>Email:</strong> {{ site_settings.contact_email }}</p>
+                    {% endif %}
+                    {% if site_settings.contact_phone %}
+                    <p><strong>Phone:</strong> {{ site_settings.contact_phone }}</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Quick Links -->
+            <div class="footer-section">
+                <h3 class="footer-title">Quick Links</h3>
+                <ul class="footer-links">
+                    <li><a href="{% url 'customers:home' %}">Home</a></li>
+                    <li><a href="{% url 'customers:product_list' %}">Products</a></li>
+                    <li><a href="{% url 'customers:category_list' %}">Categories</a></li>
+                    <li><a href="{% url 'customers:track_order' %}">Track Order</a></li>
+                </ul>
+            </div>
+
+            <!-- Customer Service -->
+            <div class="footer-section">
+                <h3 class="footer-title">Customer Service</h3>
+                <ul class="footer-links">
+                    <li><a href="{% url 'customers:dashboard' %}">My Account</a></li>
+                    <li><a href="{% url 'customers:order_history' %}">Order History</a></li>
+                    <li><a href="{% url 'customers:wishlist' %}">Wishlist</a></li>
+                    <li><a href="{% url 'customers:cart' %}">Shopping Cart</a></li>
+
+
+                </ul>
+            </div>
+
+            <div class="footer-section">
+                <h3 class="footer-title">Register & Login </h3>
+                <ul class="footer-links">
+                    <li><a href="{% url 'customers:register' %}">Register Account</a></li>
+                    <li><a href="{% url 'customers:login' %}">Login</a></li>
+                    <li><a href="{% url 'affiliates:register' %}">Become an Affiliate</a></li>
+                    <li><a href="{% url 'affiliates:register' %}">Wholesaler</a></li>
+
+                </ul>
+            </div>
+
+            <!-- Categories -->
+            <div class="footer-section">
+                <h3 class="footer-title">Categories</h3>
+                <ul class="footer-links">
+                    {% for category in nav_categories|slice:":5" %}
+                    <li><a href="{{ category.get_absolute_url }}">{{ category.name }}</a></li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <p>&copy; {% now "Y" %} {{ site_settings.site_name|default:"ModernShop" }}. All rights reserved.</p>
+        </div>
+    </div>
+</footer>

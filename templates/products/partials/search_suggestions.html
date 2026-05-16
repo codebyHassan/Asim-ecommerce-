@@ -1,0 +1,39 @@
+<!-- templates/products/partials/search_suggestions.html -->
+{% if products or categories %}
+<div class="suggestions-dropdown">
+    {% if categories %}
+    <div class="suggestions-section">
+        <h4 class="suggestions-title">Categories</h4>
+        {% for category in categories %}
+        <a href="{{ category.get_absolute_url }}" class="suggestion-item">
+            <svg viewBox="0 0 24 24" width="16" height="16">
+                <path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z" fill="currentColor"/>
+            </svg>
+            <span>{{ category.name }}</span>
+        </a>
+        {% endfor %}
+    </div>
+    {% endif %}
+    
+    {% if products %}
+    <div class="suggestions-section">
+        <h4 class="suggestions-title">Products</h4>
+        {% for product in products %}
+        <a href="{{ product.get_absolute_url }}" class="suggestion-item suggestion-product">
+            {% if product.image %}
+            <img src="{{ product.image.url }}" alt="{{ product.name }}" class="suggestion-image">
+            {% endif %}
+            <div class="suggestion-info">
+                <span class="suggestion-name">{{ product.name }}</span>
+                <span class="suggestion-price">{{ product.current_price|currency }}</span>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+    {% endif %}
+    
+    <a href="{% url 'customers:search' %}?q={{ query }}" class="view-all-link">
+        View all results for "{{ query }}"
+    </a>
+</div>
+{% endif %}

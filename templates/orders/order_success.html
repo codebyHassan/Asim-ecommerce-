@@ -1,0 +1,58 @@
+<!-- templates/orders/order_success.html -->
+{% extends 'base.html' %}
+{% load static %}
+{% load custom_filters %}
+
+{% block content %}
+<div class="order-success-page">
+    <div class="success-icon">
+        <svg viewBox="0 0 24 24" width="48" height="48">
+            <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" fill="currentColor"/>
+        </svg>
+    </div>
+    
+    <h1>Order Confirmed!</h1>
+    <p>Thank you for your purchase. Your order has been received and is being processed.</p>
+    
+    <div class="order-info-box">
+        <div class="order-info-row">
+            <span class="order-info-label">Order Number</span>
+            <span class="order-info-value">#{{ order.order_number }}</span>
+        </div>
+        <div class="order-info-row">
+            <span class="order-info-label">Order Date</span>
+            <span class="order-info-value">{{ order.created_at|date:"F j, Y, g:i a" }}</span>
+        </div>
+        <div class="order-info-row">
+            <span class="order-info-label">Payment Status</span>
+            <span class="order-info-value">
+                <span class="status-badge status-delivered">Paid</span>
+            </span>
+        </div>
+        <div class="order-info-row">
+            <span class="order-info-label">Total Amount</span>
+            <span class="order-info-value">{{ order.total_amount|currency }}</span>
+        </div>
+        <div class="order-info-row">
+            <span class="order-info-label">Shipping To</span>
+            <span class="order-info-value">{{ order.shipping_name }}, {{ order.shipping_city }}</span>
+        </div>
+    </div>
+    
+    <p class="text-muted">A confirmation email has been sent to <strong>{{ order.email }}</strong></p>
+    
+    <div class="order-success-actions" style="display: flex; gap: 1rem; justify-content: center; margin-top: 2rem;">
+        {% if user.is_authenticated %}
+        <a href="{% url 'customers:order_detail' order.order_number %}" class="btn btn-primary">
+            View Order Details
+        </a>
+        {% endif %}
+        <a href="{% url 'customers:track_order' %}?order_number={{ order.order_number }}" class="btn btn-outline">
+            Track Order
+        </a>
+        <a href="{% url 'customers:product_list' %}" class="btn btn-secondary">
+            Continue Shopping
+        </a>
+    </div>
+</div>
+{% endblock %}

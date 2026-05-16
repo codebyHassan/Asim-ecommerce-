@@ -1,0 +1,58 @@
+<!-- templates/affiliates/register.html -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="affiliate-register-page">
+    <div class="container">
+        <div class="register-card">
+            <div class="register-hero">
+                <div class="register-icon">
+                    <svg viewBox="0 0 64 64" width="64" height="64" fill="none">
+                        <circle cx="32" cy="32" r="30" stroke="#10B981" stroke-width="2" fill="rgba(16,185,129,0.1)"/>
+                        <path d="M32 20v24M20 32h24" stroke="#10B981" stroke-width="3" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <h1 class="register-title">Become an Affiliate</h1>
+                <p class="register-subtitle">Join our affiliate program and earn commission on every sale you refer. It's free to join!</p>
+                <div class="register-perks">
+                    <div class="perk">
+                        <span class="perk-icon">💰</span>
+                        <span>Up to 10% commission</span>
+                    </div>
+                    <div class="perk">
+                        <span class="perk-icon">🔗</span>
+                        <span>Unique referral links</span>
+                    </div>
+                    <div class="perk">
+                        <span class="perk-icon">📊</span>
+                        <span>Real-time analytics</span>
+                    </div>
+                    <div class="perk">
+                        <span class="perk-icon">💳</span>
+                        <span>Easy payouts</span>
+                    </div>
+                </div>
+            </div>
+            <div class="register-form-section">
+                <h2 class="form-section-title">Bank & Contact Details</h2>
+                <form method="post">
+                    {% csrf_token %}
+                    {% for field in form %}
+                    <div class="form-group">
+                        <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.errors %}
+                        <span class="form-error">{{ field.errors.0 }}</span>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                    <button type="submit" class="btn btn-primary btn-lg btn-block">
+                        Submit Application
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

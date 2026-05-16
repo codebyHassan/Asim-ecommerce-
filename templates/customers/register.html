@@ -1,0 +1,134 @@
+<!-- templates/customers/register.html -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="auth-page">
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <h1>Create Account</h1>
+                <p>Join us and start shopping</p>
+            </div>
+            
+            <!-- Tabs -->
+            <div class="auth-tabs">
+                <button type="button" class="auth-tab {% if active_tab == 'customer' %}active{% endif %}" onclick="switchTab('customer')">Customer</button>
+                <button type="button" class="auth-tab {% if active_tab == 'wholesaler' %}active{% endif %}" onclick="switchTab('wholesaler')">Wholesaler</button>
+                <button type="button" class="auth-tab {% if active_tab == 'affiliate' %}active{% endif %}" onclick="switchTab('affiliate')">Affiliate</button>
+            </div>
+            
+            <!-- Customer Form -->
+            <div id="customer-tab" class="tab-content" style="display: {% if active_tab == 'customer' %}block{% else %}none{% endif %};">
+                <form method="POST" class="auth-form">
+                    {% csrf_token %}
+                    <input type="hidden" name="form_type" value="customer">
+                    
+                    {% if customer_form.non_field_errors %}
+                    <div class="alert alert-error">
+                        {{ customer_form.non_field_errors }}
+                    </div>
+                    {% endif %}
+                    
+                    {% for field in customer_form %}
+                    <div class="form-group">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.errors %}
+                        <span class="form-error">{{ field.errors.0 }}</span>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                    
+                    <button type="submit" class="btn btn-primary btn-lg btn-block">
+                        Create Customer Account
+                    </button>
+                </form>
+            </div>
+            
+            <!-- Wholesaler Form -->
+            <div id="wholesaler-tab" class="tab-content" style="display: {% if active_tab == 'wholesaler' %}block{% else %}none{% endif %};">
+                <form method="POST" class="auth-form">
+                    {% csrf_token %}
+                    <input type="hidden" name="form_type" value="wholesaler">
+                    
+                    {% if wholesaler_form.non_field_errors %}
+                    <div class="alert alert-error">
+                        {{ wholesaler_form.non_field_errors }}
+                    </div>
+                    {% endif %}
+                    
+                    {% for field in wholesaler_form %}
+                    <div class="form-group">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.errors %}
+                        <span class="form-error">{{ field.errors.0 }}</span>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                    
+                    <button type="submit" class="btn btn-primary btn-lg btn-block">
+                        Create Wholesaler Account
+                    </button>
+                </form>
+            </div>
+            
+            <!-- Affiliate Form -->
+            <div id="affiliate-tab" class="tab-content" style="display: {% if active_tab == 'affiliate' %}block{% else %}none{% endif %};">
+                <form method="POST" class="auth-form">
+                    {% csrf_token %}
+                    <input type="hidden" name="form_type" value="affiliate">
+                    
+                    {% if affiliate_form.non_field_errors %}
+                    <div class="alert alert-error">
+                        {{ affiliate_form.non_field_errors }}
+                    </div>
+                    {% endif %}
+                    
+                    {% for field in affiliate_form %}
+                    <div class="form-group">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.errors %}
+                        <span class="form-error">{{ field.errors.0 }}</span>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                    
+                    <button type="submit" class="btn btn-primary btn-lg btn-block">
+                        Create Affiliate Account
+                    </button>
+                </form>
+            </div>
+            
+            <div class="auth-footer">
+                <p>Already have an account? <a href="{% url 'customers:login' %}">Sign in</a></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function switchTab(tabName) {
+    // Hide all tabs
+    document.querySelectorAll('.tab-content').forEach(tab => {
+        tab.style.display = 'none';
+    });
+    
+    // Remove active class from buttons
+    document.querySelectorAll('.auth-tab').forEach(btn => {
+        btn.classList.remove('active');
+    });
+    
+    // Show selected tab
+    document.getElementById(tabName + '-tab').style.display = 'block';
+    
+    // Add active class to clicked button
+    const buttons = document.querySelectorAll('.auth-tab');
+    if (tabName === 'customer') buttons[0].classList.add('active');
+    if (tabName === 'wholesaler') buttons[1].classList.add('active');
+    if (tabName === 'affiliate') buttons[2].classList.add('active');
+}
+</script>
+{% endblock %}

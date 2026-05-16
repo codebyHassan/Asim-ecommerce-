@@ -1,0 +1,87 @@
+<!-- templates/affiliates/links.html -->
+{% extends 'affiliates/base_affiliate.html' %}
+{% load humanize %}
+
+{% block affiliate_content %}
+<div class="affiliate-links-page">
+    <!-- Search -->
+    <div class="affiliate-card">
+        <div class="affiliate-card-body">
+            <form method="get" class="affiliate-search-form">
+                <input type="text" name="q" value="{{ search }}" class="form-input" placeholder="Search products by name or SKU...">
+                <button type="submit" class="btn btn-primary">Search</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Products Grid -->
+    <div class="affiliate-card">
+        <div class="affiliate-card-header">
+            <h2 class="affiliate-card-title">All Products</h2>
+            <span class="badge">{{ products|length }} products</span>
+        </div>
+        <div class="affiliate-card-body">
+            <div class="table-responsive">
+                <table class="affiliate-table">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Price</th>
+                            <th>Affiliate Link</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for product in products %}
+                        <tr>
+                            <td>
+                                <div class="product-cell">
+                                    {% if product.image %}
+                                    <img src="{{ product.image.url }}" alt="{{ product.name }}" class="product-thumb">
+                                    {% endif %}
+                                    <div>
+                                        <strong>{{ product.name }}</strong>
+                                        <small class="text-muted">{{ product.sku }}</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>₨ {{ product.get_effective_price|intcomma }}</td>
+                            <td>
+                                <div class="copy-link-group">
+                                    <input type="text" readonly
+                                        class="affiliate-link-input"
+                                        value="{{ base_url }}/product/{{ product.slug }}/?ref={{ referral_code }}"
+                                        id="link-{{ product.id }}">
+                                    <button class="btn btn-sm btn-copy" onclick="copyAffiliateLink('link-{{ product.id }}')">
+                                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                                        </svg>
+                                        Copy
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="3" class="text-center">No products found.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function copyAffiliateLink(inputId) {
+    const input = document.getElementById(inputId);
+    input.select();
+    navigator.clipboard.writeText(input.value).then(() => {
+        if (typeof showToast === 'function') {
+            showToast('Affiliate link copied!', 'success');
+        }
+    });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,44 @@
+<!-- templates/affiliates/referrals.html -->
+{% extends 'affiliates/base_affiliate.html' %}
+
+{% block affiliate_content %}
+<div class="affiliate-card">
+    <div class="affiliate-card-header">
+        <h2 class="affiliate-card-title">Referral Click History</h2>
+        <span class="badge">{{ clicks|length }} clicks</span>
+    </div>
+    <div class="affiliate-card-body">
+        {% if clicks %}
+        <div class="table-responsive">
+            <table class="affiliate-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Date</th>
+                        <th>Product</th>
+                        <th>IP Address</th>
+                        <th>Referrer</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for click in clicks %}
+                    <tr>
+                        <td>{{ click.id }}</td>
+                        <td>{{ click.created_at|date:"M d, Y H:i" }}</td>
+                        <td>{{ click.product.name|default:"Direct Link" }}</td>
+                        <td><code>{{ click.ip_address }}</code></td>
+                        <td class="truncate-cell">{{ click.referrer_url|default:"-" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <p>No referral clicks yet. Share your affiliate links to start tracking!</p>
+            <a href="{% url 'affiliates:links' %}" class="btn btn-primary">Get Your Links</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

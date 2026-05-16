@@ -1,0 +1,253 @@
+<!-- templates/cart/checkout.html -->
+{% extends 'base.html' %}
+{% load static %}
+{% load custom_filters %}
+
+{% block content %}
+<div class="checkout-page">
+    <div class="container">
+        {% include 'breadcrumbs.html' %}
+        
+        <h1 class="page-title">Checkout</h1>
+        
+        <form method="POST" id="checkout-form">
+            {% csrf_token %}
+            
+            <div class="checkout-layout">
+                <!-- Checkout Form -->
+                <div class="checkout-form-section">
+                    
+                    <!-- Shipping Address -->
+                    <div class="checkout-section">
+                        <h2>Shipping Address</h2>
+                        
+                        {% if user.is_authenticated %}
+                            {% if addresses %}
+                            <div class="saved-addresses">
+                                {% for address in addresses %}
+                                <label class="address-card {% if address.is_default %}selected{% endif %}">
+                                    <div class="address-card-header">
+                                        <input type="radio" 
+                                               name="address_id" 
+                                               value="{{ address.id }}"
+                                               {% if address.is_default %}checked{% endif %}>
+                                        <span class="address-card-name">{{ address.full_name }}</span>
+                                        {% if address.is_default %}
+                                        <span class="default-badge">Default</span>
+                                        {% endif %}
+                                    </div>
+                                    <div class="address-card-details">
+                                        {{ address.address_line1 }}<br>
+                                        {% if address.address_line2 %}{{ address.address_line2 }}<br>{% endif %}
+                                        {{ address.city }}, {{ address.state }} - {{ address.postal_code }}<br>
+                                        Phone: {{ address.phone }}
+                                    </div>
+                                </label>
+                                {% endfor %}
+                            </div>
+                            
+                            <button type="button" 
+                                    class="add-new-address-btn"
+                                    onclick="toggleNewAddressForm()">
+                                <svg viewBox="0 0 24 24" width="20" height="20">
+                                    <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" fill="currentColor"/>
+                                </svg>
+                                Add New Address
+                            </button>
+                            
+                            <div id="new-address-form" class="hidden mt-6">
+                                <input type="radio" name="address_id" value="new" id="new-address-radio">
+                                {% include 'customers/partials/address_form_fields.html' with form=address_form %}
+                            </div>
+                            {% else %}
+                            <p class="mb-4">No saved addresses. Please add a new address.</p>
+                            <input type="hidden" name="address_id" value="new">
+                            {% include 'customers/partials/address_form_fields.html' with form=address_form %}
+                            {% endif %}
+                        {% else %}
+                        <!-- Guest Checkout Form -->
+                        <div class="guest-notice mb-4">
+                            <p>Already have an account? <a href="{% url 'customers:login' %}?next={% url 'customers:checkout' %}">Login</a> for faster checkout.</p>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="id_email">Email Address</label>
+                                {{ guest_form.email }}
+                            </div>
+                            <div class="form-group">
+                                <label for="id_phone">Phone Number</label>
+                                {{ guest_form.phone }}
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="id_full_name">Full Name</label>
+                            {{ guest_form.full_name }}
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="id_address_line1">Address Line 1</label>
+                            {{ guest_form.address_line1 }}
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="id_address_line2">Address Line 2 (Optional)</label>
+                            {{ guest_form.address_line2 }}
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="id_city">City</label>
+                                {{ guest_form.city }}
+                            </div>
+                            <div class="form-group">
+                                <label for="id_state">State</label>
+                                {{ guest_form.state }}
+                            </div>
+                            <div class="form-group">
+                                <label for="id_postal_code">PIN Code</label>
+                                {{ guest_form.postal_code }}
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Shipping Method -->
+                    <div class="checkout-section">
+                        <h2>Shipping Method</h2>
+                        
+                        <div class="shipping-methods">
+                            {% for method in shipping_methods %}
+                            <label class="shipping-option {% if forloop.first %}selected{% endif %}">
+                                <input type="radio" 
+                                       name="shipping_method" 
+                                       value="{{ method.id }}"
+                                       {% if forloop.first %}checked{% endif %}>
+                                <div class="shipping-option-info">
+                                    <span class="shipping-option-name">{{ method.name }}</span>
+                                    <span class="shipping-option-time">Delivery in {{ method.get_delivery_estimate }}</span>
+                                </div>
+                                <span class="shipping-option-price">
+                                    {% if cart_summary.subtotal >= site_settings.free_shipping_threshold %}
+                                    <span class="free-shipping">FREE</span>
+                                    {% else %}
+                                    {{ method.base_charge|currency }}
+                                    {% endif %}
+                                </span>
+                            </label>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    
+                    <!-- Order Notes -->
+                    <div class="checkout-section">
+                        <h2>Order Notes (Optional)</h2>
+                        <div class="form-group">
+                            <textarea name="customer_notes" 
+                                      class="form-textarea" 
+                                      rows="3" 
+                                      placeholder="Special instructions for your order..."></textarea>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Order Summary -->
+                <aside class="order-summary-section">
+                    <div class="order-summary">
+                        <h3>Order Summary</h3>
+                        
+                        <!-- Order Items -->
+                        <div class="order-items">
+                            {% for item in cart_items %}
+                            <div class="order-item">
+                                <div class="order-item-image">
+                                    {% if item.product.image %}
+                                    <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}">
+                                    {% endif %}
+                                    <span class="order-item-qty">{{ item.quantity }}</span>
+                                </div>
+                                <div class="order-item-info">
+                                    <span class="order-item-name">{{ item.product.name }}</span>
+                                    <span class="order-item-price">{{ item.total_price|currency }}</span>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        
+                        <!-- Coupon -->
+                        {% if not cart_summary.coupon %}
+                        <div class="coupon-form">
+                            <div class="coupon-input-group">
+                                <input type="text" name="coupon_code" placeholder="Coupon code" class="form-input">
+                                <button type="button" class="btn btn-secondary btn-sm">Apply</button>
+                            </div>
+                        </div>
+                        {% else %}
+                        <div class="applied-coupon">
+                            <span class="coupon-tag">{{ cart_summary.coupon.code }}</span>
+                        </div>
+                        {% endif %}
+                        
+                        <!-- Totals -->
+                        <div class="summary-rows">
+                            <div class="summary-row">
+                                <span>Subtotal</span>
+                                <span>{{ cart_summary.subtotal|currency }}</span>
+                            </div>
+                            
+                            {% if cart_summary.discount > 0 %}
+                            <div class="summary-row">
+                                <span>Discount</span>
+                                <span class="discount-amount">-{{ cart_summary.discount|currency }}</span>
+                            </div>
+                            {% endif %}
+                            
+                            <div class="summary-row">
+                                <span>Shipping</span>
+                                <span>
+                                    {% if cart_summary.shipping == 0 %}FREE{% else %}{{ cart_summary.shipping|currency }}{% endif %}
+                                </span>
+                            </div>
+                            
+                            {% if cart_summary.tax > 0 %}
+                            <div class="summary-row">
+                                <span>Tax</span>
+                                <span>{{ cart_summary.tax|currency }}</span>
+                            </div>
+                            {% endif %}
+                            
+                            <div class="summary-row total">
+                                <span>Total</span>
+                                <span>{{ cart_summary.total|currency }}</span>
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary btn-lg btn-block">
+                            Proceed to Payment
+                        </button>
+                        
+                        <div class="secure-notice">
+                            <svg viewBox="0 0 24 24" width="16" height="16">
+                                <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z" fill="currentColor"/>
+                            </svg>
+                            <span>Your payment information is secure</span>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function toggleNewAddressForm() {
+    const form = document.getElementById('new-address-form');
+    const radio = document.getElementById('new-address-radio');
+    form.classList.toggle('hidden');
+    if (!form.classList.contains('hidden')) {
+        radio.checked = true;
+    }
+}
+</script>
+{% endblock %}

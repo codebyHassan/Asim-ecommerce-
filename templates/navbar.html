@@ -1,0 +1,225 @@
+<!-- templates/navbar.html -->
+{% load static %}
+{% load custom_filters %}
+
+<header class="header">
+    <!-- Top Row: Brand, Search, User Icons -->
+    <div class="navbar-top">
+        <div class="container">
+            <div class="nav-row-top">
+                <!-- Brand -->
+                <a href="{% url 'customers:home' %}" class="brand-logo">
+                    {{ site_settings.site_name|default:"BRANDNAME" }}
+                </a>
+
+                <!-- Search -->
+                <div class="search-container desktop-only">
+                    <form action="{% url 'customers:search' %}" method="GET" class="search-form-pill">
+                        <input type="search" name="q" class="search-input-pill" placeholder="Search products..."
+                            value="{{ request.GET.q|default:'' }}" autocomplete="off">
+                    </form>
+                </div>
+
+                <!-- User Actions -->
+                <div class="user-actions">
+                    <div class="auth-links desktop-only">
+                        {% if not user.is_authenticated %}
+                        <a href="{% url 'customers:login' %}" class="nav-link-text">Login</a>
+                        <a href="{% url 'customers:register' %}" class="nav-link-text">Register</a>
+                        {% endif %}
+                    </div>
+
+                    <div class="icon-links">
+                        {% if user.is_authenticated %}
+                        <div class="nav-item-dropdown">
+                            <a href="{% url 'customers:dashboard' %}" class="icon-link" aria-label="Account">
+                                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                    <circle cx="12" cy="7" r="4"></circle>
+                                </svg>
+                            </a>
+                            <div class="dropdown-menu-fast dropdown-menu-right premium-dropdown">
+                                <div class="dropdown-header">
+                                    <div class="user-avatar-sm">
+                                        {{ user.first_name|first|upper }}{{ user.last_name|first|upper }}
+                                    </div>
+                                    <div class="user-meta">
+                                        <div class="user-name-dropdown">{{ user.get_full_name|default:user.username }}</div>
+                                        <div class="user-email-dropdown">{{ user.email }}</div>
+                                    </div>
+                                </div>
+                                <div class="dropdown-divider"></div>
+                                
+                                <a href="{% url 'customers:dashboard' %}" class="dropdown-link">
+                                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="link-icon"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                                    <span>Dashboard</span>
+                                </a>
+                                
+                                <a href="{% url 'customers:order_history' %}" class="dropdown-link">
+                                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="link-icon"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+                                    <span>My Orders</span>
+                                </a>
+                                
+                                <a href="{% url 'customers:wishlist' %}" class="dropdown-link">
+                                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="link-icon"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+                                    <span>Wishlist</span>
+                                </a>
+                                
+                                <a href="{% url 'customers:addresses' %}" class="dropdown-link">
+                                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="link-icon"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                                    <span>Addresses</span>
+                                </a>
+                                
+                                <a href="{% url 'customers:profile_edit' %}" class="dropdown-link">
+                                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="link-icon"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                                    <span>Account Settings</span>
+                                </a>
+                                
+                                <div class="dropdown-divider"></div>
+                                <a href="{% url 'customers:logout' %}" class="dropdown-link logout-link">
+                                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="link-icon"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                                    <span>Logout</span>
+                                </a>
+                            </div>
+                        </div>
+                        {% endif %}
+                        <a href="{% url 'customers:cart' %}"
+                            class="icon-link {% if cart_items_count > 0 %}cart-animate{% endif %}" id="cart-icon-link"
+                            aria-label="Cart">
+                            <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2"
+                                fill="none">
+                                <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                                <line x1="3" y1="6" x2="21" y2="6"></line>
+                                <path d="M16 10a4 4 0 0 1-8 0"></path>
+                            </svg>
+                            <span class="badge-count" id="cart-count"
+                                style="{% if cart_items_count == 0 or not cart_items_count %}display: none;{% endif %}">
+                                {{ cart_items_count|default:0 }}
+                            </span>
+                        </a>
+                        <a href="{% url 'customers:wishlist' %}" class="icon-link" aria-label="Wishlist">
+                            <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2"
+                                fill="none">
+                                <path
+                                    d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+                            </svg>
+                            <span class="badge-count" id="wishlist-count"
+                                style="{% if wishlist_count == 0 or not wishlist_count %}display: none;{% endif %}">
+                                {{ wishlist_count|default:0 }}
+                            </span>
+                        </a>
+                    </div>
+                    <!-- Mobile Menu Toggle -->
+                    <button class="mobile-menu-toggle mobile-only" id="mobileMenuBtn" aria-label="Toggle menu">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Row: Nav Links, CTAs -->
+    <div class="navbar-bottom desktop-only">
+        <div class="container">
+            <div class="nav-row-bottom">
+                <nav class="main-nav">
+                    <a href="{% url 'customers:home' %}" class="nav-item">Home</a>
+                    <a href="{% url 'customers:product_list' %}" class="nav-item">Shop</a>
+
+                    <!-- Categories Dropdown -->
+                    <div class="nav-item-dropdown">
+                        <a href="#" class="nav-item trigger">Categories</a>
+                        <div class="dropdown-menu-fast">
+                            <a href="{% url 'customers:product_list' %}" class="dropdown-link">All Categories</a>
+                            {% for category in nav_categories %}
+                            <a href="{{ category.get_absolute_url }}" class="dropdown-link">{{ category.name }}</a>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <a href="{% url 'customers:register' %}?tab=wholesaler" class="nav-item">B2B Wholesale</a>
+                    <a href="{% url 'customers:register' %}?tab=affiliate" class="nav-item">Affiliate Program</a>
+                    <a href="{% url 'customers:contact' %}" class="nav-item">Contact</a>
+                </nav>
+
+                <div class="nav-ctas">
+                    <a href="{% url 'customers:register' %}?tab=wholesaler" class="btn btn-outline-pill">B2B Apply</a>
+                    <a href="{% url 'customers:register' %}?tab=affiliate" class="btn btn-solid-pill">Become Affiliate</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- Mobile Drawer (Consolidated Navigation) -->
+<div class="mobile-drawer" id="mobileDrawer">
+    <div class="drawer-header">
+        <span class="logo-text">{{ site_settings.site_name|default:"ModernShop" }}</span>
+        <button class="close-drawer" id="closeDrawer">
+            <svg viewBox="0 0 24 24" width="24" height="24">
+                <path
+                    d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"
+                    fill="currentColor" />
+            </svg>
+        </button>
+    </div>
+
+    <div class="drawer-content">
+        <!-- Search in Drawer -->
+        <div class="drawer-search">
+            <form action="{% url 'customers:search' %}" method="GET">
+                <input type="search" name="q" class="search-input" placeholder="Search products...">
+            </form>
+        </div>
+
+        <nav class="drawer-nav">
+            <a href="{% url 'customers:home' %}" class="drawer-link">Home</a>
+            
+            <div class="drawer-divider"></div>
+            
+            <div class="drawer-section-title">Categories</div>
+            {% for category in nav_categories %}
+            <div class="drawer-item">
+                <div class="drawer-link-row">
+                    <a href="{{ category.get_absolute_url }}" class="drawer-link">{{ category.name }}</a>
+                    {% if category.subcategories.all %}
+                    <button class="drawer-toggle" aria-label="Toggle subcategories">
+                        <svg viewBox="0 0 24 24" width="20" height="20">
+                            <path d="M7 10l5 5 5-5z" fill="currentColor" />
+                        </svg>
+                    </button>
+                    {% endif %}
+                </div>
+                {% if category.subcategories.all %}
+                <div class="drawer-submenu">
+                    {% for subcat in category.subcategories.all %}
+                    <a href="{{ subcat.get_absolute_url }}" class="drawer-sub-link">{{ subcat.name }}</a>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+
+            <div class="drawer-divider"></div>
+
+            <a href="{% url 'customers:register' %}?tab=affiliate" class="drawer-link">Affiliate Program</a>
+            <a href="{% url 'customers:register' %}?tab=wholesaler" class="drawer-link">Wholesaler</a>
+            <a href="{% url 'customers:contact' %}" class="drawer-link">Contact</a>
+
+            <div class="drawer-divider"></div>
+
+            <div class="drawer-auth-buttons">
+                {% if not request.user.is_authenticated %}
+                <a href="{% url 'customers:login' %}" class="btn btn-outline-pill w-full justify-center mb-3">Login</a>
+                <a href="{% url 'customers:register' %}" class="btn btn-solid-pill w-full justify-center">Register</a>
+                {% else %}
+                <a href="{% url 'customers:dashboard' %}" class="btn btn-outline-pill w-full justify-center mb-3">Dashboard</a>
+                <a href="{% url 'customers:logout' %}" class="btn btn-solid-pill w-full justify-center">Logout</a>
+                {% endif %}
+            </div>
+        </nav>
+    </div>
+</div>

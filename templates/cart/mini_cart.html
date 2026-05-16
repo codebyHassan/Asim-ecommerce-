@@ -1,0 +1,44 @@
+<!-- templates/cart/mini_cart.html -->
+{% load custom_filters %}
+
+<div class="mini-cart">
+    {% if cart_items %}
+    <div class="mini-cart-items">
+        {% for item in cart_items %}
+        <div class="mini-cart-item">
+            <a href="{{ item.product.get_absolute_url }}" class="item-image">
+                {% if item.product.image %}
+                <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}">
+                {% endif %}
+            </a>
+            <div class="item-info">
+                <a href="{{ item.product.get_absolute_url }}" class="item-name">
+                    {{ item.product.name|truncatechars:30 }}
+                </a>
+                <span class="item-price">{{ item.quantity }} × {{ item.price|currency }}</span>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    {% if cart_items_count > 3 %}
+    <p class="more-items">+ {{ cart_items_count|add:"-3" }} more item{{ cart_items_count|add:"-3"|pluralize }}</p>
+    {% endif %}
+    
+    <div class="mini-cart-footer">
+        <div class="mini-cart-total">
+            <span>Subtotal:</span>
+            <span class="total-amount">{{ cart.get_total_price|currency }}</span>
+        </div>
+        <div class="mini-cart-actions">
+            <a href="{% url 'customers:cart' %}" class="btn btn-outline btn-sm">View Cart</a>
+            <a href="{% url 'customers:checkout' %}" class="btn btn-primary btn-sm">Checkout</a>
+        </div>
+    </div>
+    {% else %}
+    <div class="mini-cart-empty">
+        <p>Your cart is empty</p>
+        <a href="{% url 'customers:product_list' %}" class="btn btn-primary btn-sm">Shop Now</a>
+    </div>
+    {% endif %}
+</div>

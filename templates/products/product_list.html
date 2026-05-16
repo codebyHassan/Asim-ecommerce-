@@ -1,0 +1,197 @@
+<!-- templates/products/product_list.html -->
+{% extends 'base.html' %}
+{% load static %}
+{% load custom_filters %}
+
+{% block content %}
+<div class="product-list-page">
+    <div class="container">
+        
+        <!-- Breadcrumbs -->
+        {% include 'breadcrumbs.html' %}
+        
+        <!-- Mobile Filter Toggle -->
+        <div class="mobile-filter-bar">
+            <button class="btn btn-outline btn-block" id="mobileFilterToggle">
+                <svg viewBox="0 0 24 24" width="18" height="18">
+                    <path d="M3 17v2h6v-2H3zM3 5v2h18V5H3zm0 7h12v-2H3v2z" fill="currentColor"/>
+                </svg>
+                Filter & Sort
+            </button>
+        </div>
+        
+        <div class="product-list-layout">
+            
+            <!-- Sidebar Filters -->
+            <aside class="filters-sidebar" id="filtersSidebar">
+                <div class="sidebar-header mobile-only">
+                    <h3>Filters</h3>
+                    <button class="close-sidebar" id="closeFilters">
+                        <svg viewBox="0 0 24 24" width="24" height="24">
+                            <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" fill="currentColor"/>
+                        </svg>
+                    </button>
+                </div>
+                
+                <form id="filter-form" method="GET" action="{{ request.path }}">
+                    
+                    <!-- Category Filter -->
+                    {% if subcategories %}
+                    <div class="filter-group active">
+                        <button type="button" class="filter-group-header">
+                            <span class="filter-title">Categories</span>
+                            <svg viewBox="0 0 24 24" width="16" height="16" class="chevron"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z" fill="currentColor"/></svg>
+                        </button>
+                        <div class="filter-group-content">
+                            <ul class="filter-list">
+                                {% for subcat in subcategories %}
+                                <li class="stagger-item" style="--i: {{ forloop.counter }}">
+                                    <a href="{{ subcat.get_absolute_url }}" 
+                                       class="filter-link {% if request.path == subcat.get_absolute_url %}active{% endif %}">
+                                        {{ subcat.name }}
+                                        <span class="count">{{ subcat.get_product_count }}</span>
+                                    </a>
+                                </li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Price Range Filter -->
+                    <div class="filter-group active">
+                        <button type="button" class="filter-group-header">
+                            <span class="filter-title">Price Range</span>
+                            <svg viewBox="0 0 24 24" width="16" height="16" class="chevron"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z" fill="currentColor"/></svg>
+                        </button>
+                        <div class="filter-group-content">
+                            <div class="price-inputs">
+                                <input type="number" 
+                                       name="min_price" 
+                                       placeholder="Min" 
+                                       class="price-input"
+                                       value="{{ request.GET.min_price|default:'' }}"
+                                       min="0">
+                                <span class="price-separator"></span>
+                                <input type="number" 
+                                       name="max_price" 
+                                       placeholder="Max" 
+                                       class="price-input"
+                                       value="{{ request.GET.max_price|default:'' }}"
+                                       min="0">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Rating Filter -->
+                    <div class="filter-group active">
+                        <button type="button" class="filter-group-header">
+                            <span class="filter-title">Rating</span>
+                            <svg viewBox="0 0 24 24" width="16" height="16" class="chevron"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z" fill="currentColor"/></svg>
+                        </button>
+                        <div class="filter-group-content">
+                            <div class="rating-pills">
+                                {% for i in "54321" %}
+                                <label class="rating-pill stagger-item" style="--i: {{ forloop.counter }}">
+                                    <input type="radio" 
+                                           name="rating" 
+                                           value="{{ i }}"
+                                           {% if request.GET.rating == i %}checked{% endif %}
+                                           hx-get="{{ request.path }}"
+                                           hx-include="#filter-form, #sort-select"
+                                           hx-target="#product-grid-container"
+                                           hx-push-url="true">
+                                    <span class="pill-content">
+                                        {{ i }} <svg viewBox="0 0 24 24" width="10" height="10"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" fill="currentColor"/></svg>
+                                    </span>
+                                </label>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Stock Filter -->
+                    <div class="filter-group active">
+                        <label class="checkbox-label">
+                            <input type="checkbox" 
+                                   name="in_stock" 
+                                   value="1"
+                                   {% if request.GET.in_stock == '1' %}checked{% endif %}
+                                   hx-get="{{ request.path }}"
+                                   hx-include="#filter-form, #sort-select"
+                                   hx-target="#product-grid-container"
+                                   hx-push-url="true">
+                            <span class="font-medium text-sm">In Stock Only</span>
+                        </label>
+                    </div>
+                    
+                    <!-- Filter Actions -->
+                    <div class="filter-actions desktop-only">
+                        <button type="submit" 
+                                class="btn btn-primary btn-block"
+                                hx-get="{{ request.path }}"
+                                hx-include="#filter-form, #sort-select"
+                                hx-target="#product-grid-container"
+                                hx-push-url="true">
+                            Apply
+                        </button>
+                        <a href="{{ request.path }}" class="text-xs text-center text-muted font-medium mt-2">Clear All</a>
+                    </div>
+                    
+                    <div class="filter-actions mobile-only">
+                        <button type="submit" 
+                                class="btn btn-primary btn-block"
+                                hx-get="{{ request.path }}"
+                                hx-include="#filter-form, #sort-select"
+                                hx-target="#product-grid-container"
+                                hx-push-url="true"
+                                onclick="document.getElementById('closeFilters').click()">
+                            Show Results
+                        </button>
+                        <a href="{{ request.path }}" class="btn btn-outline btn-block mt-2">Clear All</a>
+                    </div>
+                </form>
+            </aside>
+            
+            <!-- Products Grid -->
+            <div class="products-main">
+                
+                <!-- Sort Bar -->
+                <div class="sort-bar">
+                    <div class="sort-info">
+                        Showing {{ products.start_index }}-{{ products.end_index }} of {{ total_products }}
+                    </div>
+                    <div class="sort-options">
+                        <label for="sort-select">Sort by:</label>
+                        <select id="sort-select" 
+                                name="sort" 
+                                class="form-select"
+                                hx-get="{{ request.path }}"
+                                hx-include="#filter-form"
+                                hx-target="#product-grid-container"
+                                hx-push-url="true">
+                            <option value="" {% if not request.GET.sort %}selected{% endif %}>Default</option>
+                            <option value="price_low" {% if request.GET.sort == 'price_low' %}selected{% endif %}>Price: Low to High</option>
+                            <option value="price_high" {% if request.GET.sort == 'price_high' %}selected{% endif %}>Price: High to Low</option>
+                            <option value="newest" {% if request.GET.sort == 'newest' %}selected{% endif %}>Newest First</option>
+                            <option value="popular" {% if request.GET.sort == 'popular' %}selected{% endif %}>Most Popular</option>
+                            <option value="rating" {% if request.GET.sort == 'rating' %}selected{% endif %}>Highest Rated</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- Product Grid Container -->
+                <div class="product-grid-wrapper" style="position: relative;">
+                    <div class="htmx-indicator-overlay htmx-indicator">
+                        <div class="spinner"></div>
+                    </div>
+                    <div id="product-grid-container">
+                        {% include 'products/partials/product_grid.html' %}
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

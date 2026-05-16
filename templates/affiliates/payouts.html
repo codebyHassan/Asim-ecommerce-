@@ -1,0 +1,91 @@
+<!-- templates/affiliates/payouts.html -->
+{% extends 'affiliates/base_affiliate.html' %}
+{% load humanize %}
+
+{% block affiliate_content %}
+<div class="affiliate-payouts-page">
+    <!-- Available Balance Card -->
+    <div class="balance-card">
+        <div class="balance-info">
+            <span class="balance-label">Available for Withdrawal</span>
+            <span class="balance-amount">₨ {{ available_balance|intcomma }}</span>
+        </div>
+        {% if available_balance > 0 %}
+        <button class="btn btn-primary btn-glow" onclick="document.getElementById('withdrawModal').classList.add('active')">
+            Request Withdrawal
+        </button>
+        {% endif %}
+    </div>
+
+    <!-- Payout History -->
+    <div class="affiliate-card">
+        <div class="affiliate-card-header">
+            <h2 class="affiliate-card-title">Payout History</h2>
+        </div>
+        <div class="affiliate-card-body">
+            {% if payouts %}
+            <div class="table-responsive">
+                <table class="affiliate-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Transaction ID</th>
+                            <th>Payment Date</th>
+                            <th>Requested</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for payout in payouts %}
+                        <tr>
+                            <td>{{ payout.id }}</td>
+                            <td>₨ {{ payout.amount|intcomma }}</td>
+                            <td>
+                                <span class="status-badge status-{{ payout.status }}">
+                                    {{ payout.get_status_display }}
+                                </span>
+                            </td>
+                            <td>{{ payout.transaction_id|default:"-" }}</td>
+                            <td>{{ payout.payment_date|date:"M d, Y"|default:"-" }}</td>
+                            <td>{{ payout.created_at|date:"M d, Y" }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <p>No payouts yet. Once your commissions are approved, you can request a withdrawal.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Withdrawal Modal -->
+<div class="affiliate-modal" id="withdrawModal">
+    <div class="affiliate-modal-backdrop" onclick="this.parentElement.classList.remove('active')"></div>
+    <div class="affiliate-modal-content">
+        <div class="affiliate-modal-header">
+            <h3>Request Withdrawal</h3>
+            <button class="modal-close" onclick="this.closest('.affiliate-modal').classList.remove('active')">&times;</button>
+        </div>
+        <form method="post" action="{% url 'affiliates:withdraw' %}">
+            {% csrf_token %}
+            <div class="affiliate-modal-body">
+                <p class="balance-reminder">Available: <strong>₨ {{ available_balance|intcomma }}</strong></p>
+                <div class="form-group">
+                    <label for="id_amount" class="form-label">Amount (₨)</label>
+                    {{ form.amount }}
+                </div>
+            </div>
+            <div class="affiliate-modal-footer">
+                <button type="button" class="btn btn-secondary" 
+                    onclick="this.closest('.affiliate-modal').classList.remove('active')">Cancel</button>
+                <button type="submit" class="btn btn-primary">Submit Request</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

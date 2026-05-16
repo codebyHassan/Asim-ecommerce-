@@ -1,0 +1,153 @@
+<!-- templates/orders/track_order.html -->
+{% extends 'base.html' %}
+{% load static %}
+{% load custom_filters %}
+
+{% block content %}
+<div class="track-order-page">
+    <div class="container">
+        <h1 class="page-title text-center">Track Your Order</h1>
+        
+        <!-- Search Form -->
+        <div class="track-form">
+            <form method="POST">
+                {% csrf_token %}
+                <div class="form-row">
+                    <div class="form-group" style="flex: 2;">
+                        <label for="order_number">Order Number</label>
+                        <input type="text" 
+                               id="order_number" 
+                               name="order_number" 
+                               class="form-input"
+                               placeholder="e.g., ORD-20240115-ABC123"
+                               value="{{ request.POST.order_number|default:request.GET.order_number }}"
+                               required>
+                    </div>
+                    <div class="form-group" style="flex: 2;">
+                        <label for="email">Email Address (Optional)</label>
+                        <input type="email" 
+                               id="email" 
+                               name="email" 
+                               class="form-input"
+                               placeholder="Enter order email for verification"
+                               value="{{ request.POST.email|default:request.GET.email }}">
+                    </div>
+                    <div class="form-group" style="flex: 1; display: flex; align-items: flex-end;">
+                        <button type="submit" class="btn btn-primary btn-block">
+                            Track Order
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+        
+        {% if error %}
+        <div class="alert alert-error">
+            {{ error }}
+        </div>
+        {% endif %}
+        
+        {% if order %}
+        <!-- Order Details -->
+        <div class="track-result">
+            <div class="order-info-box">
+                <h3>Order #{{ order.order_number }}</h3>
+                
+                <div class="order-info-row">
+                    <span class="order-info-label">Order Date</span>
+                    <span class="order-info-value">{{ order.created_at|date:"F j, Y" }}</span>
+                </div>
+                <div class="order-info-row">
+                    <span class="order-info-label">Status</span>
+                    <span class="order-info-value">
+                        <span class="status-badge {{ order.get_status_display_class }}">
+                            {{ order.get_status_display }}
+                        </span>
+                    </span>
+                </div>
+                {% if order.tracking_number %}
+                <div class="order-info-row">
+                    <span class="order-info-label">Tracking Number</span>
+                    <span class="order-info-value">{{ order.tracking_number }}</span>
+                </div>
+                {% endif %}
+                <div class="order-info-row">
+                    <span class="order-info-label">Shipping To</span>
+                    <span class="order-info-value">{{ order.shipping_name }}, {{ order.shipping_city }}</span>
+                </div>
+                <div class="order-info-row">
+                    <span class="order-info-label">Total Amount</span>
+                    <span class="order-info-value">{{ order.total_amount|currency }}</span>
+                </div>
+            </div>
+            
+            <!-- Order Timeline -->
+            <div class="order-timeline-section mt-8">
+                <h3>Order Timeline</h3>
+                
+                <div class="order-timeline">
+                    {% for history in order.status_history.all %}
+                    <div class="timeline-item {% if forloop.first %}current{% else %}completed{% endif %}">
+                        <div class="timeline-dot">
+                            {% if forloop.first %}
+                            <svg viewBox="0 0 24 24" width="12" height="12">
+                                <circle cx="12" cy="12" r="6" fill="currentColor"/>
+                            </svg>
+                            {% else %}
+                            <svg viewBox="0 0 24 24" width="12" height="12">
+                                <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" fill="currentColor"/>
+                            </svg>
+                            {% endif %}
+                        </div>
+                        <div class="timeline-content">
+                            <h4>{{ history.get_status_display|default:history.status|title }}</h4>
+                            {% if history.notes %}
+                            <p>{{ history.notes }}</p>
+                            {% endif %}
+                            <span class="timeline-date">{{ history.created_at|date:"M j, Y, g:i a" }}</span>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="timeline-item current">
+                        <div class="timeline-dot">
+                            <svg viewBox="0 0 24 24" width="12" height="12">
+                                <circle cx="12" cy="12" r="6" fill="currentColor"/>
+                            </svg>
+                        </div>
+                        <div class="timeline-content">
+                            <h4>{{ order.get_status_display }}</h4>
+                            <span class="timeline-date">{{ order.created_at|date:"M j, Y, g:i a" }}</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <!-- Order Items -->
+            <div class="order-items-section mt-8">
+                <h3>Order Items</h3>
+                
+                <div class="order-items-list">
+                    {% for item in order.items.all %}
+                    <div class="order-item" style="display: flex; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid var(--color-gray-200);">
+                        <div style="width: 60px; height: 60px; background: var(--color-gray-100); border-radius: var(--radius-md);">
+                            {% if item.product_image %}
+                            <img src="{{ item.product_image }}" alt="{{ item.product_name }}" style="width: 100%; height: 100%; object-fit: cover; border-radius: var(--radius-md);">
+                            {% endif %}
+                        </div>
+                        <div style="flex: 1;">
+                            <h4 style="font-size: 14px; margin-bottom: 4px;">{{ item.product_name }}</h4>
+                            <p style="font-size: 12px; color: var(--color-gray-500);">Qty: {{ item.quantity }}</p>
+                        </div>
+                        <div style="font-weight: 500;">
+                            {{ item.total_price|currency }}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

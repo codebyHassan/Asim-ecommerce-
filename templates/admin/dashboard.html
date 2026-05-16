@@ -1,0 +1,278 @@
+{% extends 'unfold/layouts/base.html' %}
+{% load static admin_dashboard_tags custom_filters humanize %}
+
+{% block breadcrumbs %}
+<div class="px-4 lg:px-8 pt-6">
+    <nav class="flex text-xs font-medium text-gray-400 uppercase tracking-wider" aria-label="Breadcrumb">
+        <ol class="flex items-center space-x-2">
+            <li><a href="/admin/" class="hover:text-primary-600"><span
+                        class="material-symbols-outlined text-sm">home</span></a></li>
+            <li><span class="material-symbols-outlined text-xs">chevron_right</span></li>
+            <li class="text-gray-600 dark:text-gray-300">Dashboard</li>
+        </ol>
+    </nav>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="px-4 lg:px-8 pb-8">
+
+    <!-- Hero Banner -->
+    <div class="relative overflow-hidden rounded-2xl p-8 lg:p-12 mb-8"
+        style="background: linear-gradient(135deg, #4338ca 0%, #312e81 100%);">
+        <div class="relative z-10">
+            <div class="flex items-center gap-2 mb-2">
+                <h1 class="text-3xl lg:text-4xl font-bold text-white">Ecommerce Control Center</h1>
+                <span class="material-symbols-outlined text-white text-3xl">storefront</span>
+            </div>
+            <p class="text-white/90 text-lg mb-6">Here's what's happening with your business today</p>
+            <div class="inline-flex items-center gap-2 bg-white/20 backdrop-blur-sm px-4 py-2 rounded-lg">
+                <span class="material-symbols-outlined text-white text-sm">calendar_today</span>
+                <span class="text-white font-medium text-sm">{{ "now"|date:"l, F j, Y" }}</span>
+            </div>
+        </div>
+        <!-- Decorative circles -->
+        <div class="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -translate-y-1/2 translate-x-1/2"></div>
+        <div class="absolute bottom-0 left-1/3 w-40 h-40 bg-white/10 rounded-full translate-y-1/2"></div>
+    </div>
+
+    <!-- KPI Cards -->
+    {% get_admin_stats as stats %}
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <!-- Revenue Card -->
+        <div class="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm">
+            <div class="flex items-start justify-between mb-4">
+                <div>
+                    <p class="text-gray-500 dark:text-gray-400 text-sm font-medium mb-2">MONTHLY SALES</p>
+                    <h3 class="text-3xl font-bold text-gray-900 dark:text-white">PKR {{ stats.total_sales }}</h3>
+                </div>
+                <div class="p-3 bg-indigo-600 rounded-xl">
+                    <span class="material-symbols-outlined text-white text-2xl">wallet</span>
+                </div>
+            </div>
+            <div class="flex items-center gap-1 text-sm">
+                <span class="text-green-600 font-semibold">↑ 100%</span>
+                <span class="text-gray-500 dark:text-gray-400">from last month</span>
+            </div>
+        </div>
+
+        <!-- Orders Card -->
+        <div class="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm">
+            <div class="flex items-start justify-between mb-4">
+                <div>
+                    <p class="text-gray-500 dark:text-gray-400 text-sm font-medium mb-2">MONTHLY ORDERS</p>
+                    <h3 class="text-3xl font-bold text-gray-900 dark:text-white">{{ stats.total_orders }}</h3>
+                </div>
+                <div class="p-3 bg-green-500 rounded-xl">
+                    <span class="material-symbols-outlined text-white text-2xl">shopping_cart</span>
+                </div>
+            </div>
+            <div class="flex items-center gap-1 text-sm">
+                <span class="text-green-600 font-semibold">↑ 100%</span>
+                <span class="text-gray-500 dark:text-gray-400">from last month</span>
+            </div>
+        </div>
+
+        <!-- Stock Card -->
+        <div class="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm">
+            <div class="flex items-start justify-between mb-4">
+                <div>
+                    <p class="text-gray-500 dark:text-gray-400 text-sm font-medium mb-2">TOTAL STOCK UNITS</p>
+                    <h3 class="text-3xl font-bold text-gray-900 dark:text-white">{{ stats.low_stock_products }}</h3>
+                </div>
+                <div class="p-3 bg-orange-500 rounded-xl">
+                    <span class="material-symbols-outlined text-white text-2xl">inventory_2</span>
+                </div>
+            </div>
+            <div class="flex items-center gap-1 text-sm">
+                <span class="text-green-600 font-semibold">↑ 5.2%</span>
+                <span class="text-gray-500 dark:text-gray-400">real-time update</span>
+            </div>
+        </div>
+
+        <!-- Customers Card -->
+        <div class="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm">
+            <div class="flex items-start justify-between mb-4">
+                <div>
+                    <p class="text-gray-500 dark:text-gray-400 text-sm font-medium mb-2">ACTIVE CUSTOMERS</p>
+                    <h3 class="text-3xl font-bold text-gray-900 dark:text-white">{{ stats.total_customers }}</h3>
+                </div>
+                <div class="p-3 bg-blue-500 rounded-xl">
+                    <span class="material-symbols-outlined text-white text-2xl">groups</span>
+                </div>
+            </div>
+            <div class="flex items-center gap-1 text-sm">
+                <span class="text-green-600 font-semibold">↑ 3.4%</span>
+                <span class="text-gray-500 dark:text-gray-400">growth rate</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Section -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+        <div class="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm">
+            <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-6">Sales Performance</h3>
+            <div class="h-80 w-full relative">
+                <canvas id="salesChart"></canvas>
+            </div>
+        </div>
+
+        <div class="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm">
+            <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-6">Inventory Distribution</h3>
+            <div class="h-80 w-full relative flex items-center justify-center">
+                <canvas id="inventoryChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Orders & Stats -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Recent Orders -->
+        <div class="lg:col-span-2 bg-white dark:bg-gray-800 rounded-xl shadow-sm overflow-hidden">
+            <div class="p-6 border-b border-gray-100 dark:border-gray-700">
+                <h3 class="text-lg font-bold text-gray-900 dark:text-white">Recent Orders</h3>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left">
+                    <thead class="bg-gray-50 dark:bg-gray-900/50 text-xs text-gray-500 uppercase font-semibold">
+                        <tr>
+                            <th class="px-6 py-4">Order</th>
+                            <th class="px-6 py-4">Client</th>
+                            <th class="px-6 py-4">Status</th>
+                            <th class="px-6 py-4">Total</th>
+                            <th class="px-6 py-4">Date</th>
+                        </tr>
+                    </thead>
+                    {% get_recent_orders_list limit=8 as recent_orders %}
+                    <tbody class="divide-y divide-gray-100 dark:divide-gray-700 text-sm">
+                        {% for order in recent_orders %}
+                        <tr class="hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
+                            <td class="px-6 py-4 font-medium text-gray-900 dark:text-white text-xs">
+                                #{{ order.order_number }}
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="flex flex-col">
+                                    <span class="font-medium text-gray-900 dark:text-white">
+                                        {{ order.shipping_name|truncatechars:20 }}
+                                    </span>
+                                    <span class="text-xs text-gray-500">
+                                        {{ order.email|truncatechars:22 }}
+                                    </span>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4">
+                                <span
+                                    class="px-3 py-1 rounded-full text-xs font-semibold transition-all duration-300
+                                    {% if order.status == 'delivered' %}bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400
+                                    {% elif order.status == 'pending' %}bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400
+                                    {% elif order.status == 'cancelled' %}bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400
+                                    {% else %}bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400{% endif %}">
+                                    {{ order.get_status_display }}
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 font-bold text-gray-900 dark:text-white">
+                                PKR {{ order.total_amount|intcomma }}
+                            </td>
+                            <td class="px-6 py-4 text-gray-500 dark:text-gray-400 text-xs">
+                                {{ order.created_at|date:"M d, H:i" }}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="px-6 py-12 text-center text-gray-500">No orders found</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Side Column -->
+        <div class="space-y-6">
+            <!-- Order Status Chart -->
+            <div class="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm">
+                <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-6">Order Status</h3>
+                <div class="h-64 relative flex items-center justify-center">
+                    <canvas id="orderChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Recent Signups -->
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm overflow-hidden">
+                <div class="p-6 border-b border-gray-100 dark:border-gray-700">
+                    <h3 class="text-lg font-bold text-gray-900 dark:text-white">Recent Signups</h3>
+                </div>
+                <div class="p-3">
+                    {% get_recent_users_list limit=5 as recent_users %}
+                    {% for user in recent_users %}
+                    <div
+                        class="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-all duration-300">
+                        <div
+                            class="h-10 w-10 rounded-lg flex items-center justify-center text-white font-bold uppercase shadow-sm
+                            {% cycle 'bg-indigo-500' 'bg-emerald-500' 'bg-amber-500' 'bg-blue-500' 'bg-rose-500' 'bg-violet-500' %}">
+                            {{ user.username|slice:":1" }}
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="font-semibold text-gray-900 dark:text-white truncate">{{ user.username }}</p>
+                            <p class="text-xs text-gray-500 truncate">{{ user.email }}</p>
+                        </div>
+                        <div class="text-xs font-medium text-gray-400">
+                            {{ user.date_joined|date:"M d" }}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Data for Charts -->
+{% get_sales_trends as sales_trends %}
+{% get_inventory_dist as inventory_dist %}
+{% get_order_status_stats as order_status_stats %}
+
+{{ sales_trends|json_script:"salesData" }}
+{{ inventory_dist|json_script:"inventoryData" }}
+{{ order_status_stats|json_script:"orderStatusData" }}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="{% static 'admin/js/dashboard_charts.js' %}"></script>
+
+<style>
+    /* Override Unfold padding */
+    .unfold-content>div {
+        padding: 0 !important;
+    }
+
+    /* Smooth Sidebar & Content Transition */
+    #nav-sidebar {
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    }
+
+    .unfold-content {
+        transition: margin 0.4s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    }
+
+    /* Sidebar Item Hover Animation */
+    #nav-sidebar a {
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    }
+
+    #nav-sidebar a:hover {
+        transform: translateX(8px);
+        background: rgba(99, 102, 241, 0.08) !important;
+        border-radius: 8px;
+    }
+
+    /* Material Symbols */
+    .material-symbols-outlined {
+        font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+
+    /* Ensure charts are responsive */
+    canvas {
+        max-width: 100%;
+    }
+</style>
+{% endblock %}

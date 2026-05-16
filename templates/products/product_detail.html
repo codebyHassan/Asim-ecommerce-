@@ -1,0 +1,385 @@
+<!-- templates/products/product_detail.html -->
+{% extends 'base.html' %}
+{% load static %}
+{% load custom_filters %}
+
+{% block extra_head %}
+<!-- Product Schema.org structured data -->
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org/",
+    "@type": "Product",
+    "name": "{{ product.name }}",
+    "image": "{{ request.scheme }}://{{ request.get_host }}{{ product.image.url }}",
+    "description": "{{ product.short_description|default:product.description|truncatewords:50 }}",
+    "sku": "{{ product.sku }}",
+    "brand": {
+        "@type": "Brand",
+        "name": "{{ site_settings.site_name }}"
+    },
+    "offers": {
+        "@type": "Offer",
+        "url": "{{ request.build_absolute_uri }}",
+        "priceCurrency": "INR",
+        "price": "{{ product.current_price }}",
+        "availability": "{% if product.is_in_stock %}https://schema.org/InStock{% else %}https://schema.org/OutOfStock{% endif %}"
+    }
+    {% if product.get_average_rating > 0 %},
+    "aggregateRating": {
+        "@type": "AggregateRating",
+        "ratingValue": "{{ product.get_average_rating }}",
+        "reviewCount": "{{ product.get_rating_count }}"
+    }
+    {% endif %}
+}
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="product-detail-page">
+    <div class="container">
+        {% include 'breadcrumbs.html' %}
+
+        <!-- Main Product Section -->
+        <div class="product-main">
+            <!-- Product Gallery -->
+            <div class="product-gallery">
+                <div class="gallery-main">
+                    {% if product.discount_percentage > 0 %}
+                    <span class="label label-sale" style="position:absolute;top:16px;left:16px;z-index:10;">
+                        -{{ product.discount_percentage }}%
+                    </span>
+                    {% endif %}
+                    <img src="{{ product.image.url }}" alt="{{ product.name }}" class="main-image" id="mainImage">
+                </div>
+
+                {% if images|length > 1 %}
+                <div class="gallery-thumbs">
+                    {% for img in images %}
+                    <button class="thumb-btn {% if forloop.first %}active{% endif %}" type="button">
+                        {% if img.image %}
+                        <img src="{{ img.image.url }}" alt="{{ product.name }} - Image {{ forloop.counter }}">
+                        {% else %}
+                        <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                        {% endif %}
+                    </button>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Product Details -->
+            <div class="product-details">
+                <h1 class="product-title">{{ product.name }}</h1>
+
+                <div class="product-meta">
+                    <span class="product-sku">SKU: {{ product.sku }}</span>
+                    {% if product.category %}
+                    <span>|</span>
+                    <a href="{{ product.category.get_absolute_url }}">{{ product.category.name }}</a>
+                    {% endif %}
+                </div>
+
+                <!-- Rating Summary -->
+                {% if product.get_average_rating > 0 %}
+                <div class="product-rating-summary">
+                    {{ product.get_average_rating|star_rating }}
+                    <span class="rating-value">{{ product.get_average_rating }}</span>
+                    <a href="#reviews" class="rating-link">({{ product.get_rating_count }} reviews)</a>
+                </div>
+                {% endif %}
+
+                <!-- Short Description -->
+                {% if product.short_description %}
+                <p class="product-short-desc">{{ product.short_description }}</p>
+                {% endif %}
+
+                <!-- Pricing Modes -->
+                <div class="pricing-modes mb-6">
+                    <!-- B2C Box -->
+                    <div class="pricing-mode-box active" onclick="switchPricingMode('b2c')" id="b2c-mode-box">
+                        <div class="mode-label">Retail (B2C)</div>
+                        <div class="mode-price">
+                            <span class="price-current" id="b2c-price">{{ product.current_price|currency }}</span>
+                            {% if product.discounted_price and product.discounted_price < product.price %}
+                            <span class="price-original">{{ product.price|currency }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Wholesale Box -->
+                    {% if product.wholesale_price %}
+                    <div class="pricing-mode-box" onclick="switchPricingMode('wholesale')" id="wholesale-mode-box">
+                        <div class="mode-label">Wholesale</div>
+                        <div class="mode-price">
+                            <span class="price-current">{{ product.wholesale_price|currency }}</span>
+                        </div>
+                        <div class="mode-footer">
+                            <span class="moq-label">MOQ: {{ product.moq }} units</span>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Stock Status -->
+                <div class="stock-status-wrapper mb-6">
+                    {% if product.is_in_stock %}
+                    {% if product.is_low_stock %}
+                    <span class="stock-status low-stock">
+                        <svg viewBox="0 0 24 24" width="16" height="16" style="display:inline;vertical-align:middle;">
+                            <path
+                                d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"
+                                fill="currentColor" />
+                        </svg>
+                        Only {{ product.stock }} left in stock - Order soon!
+                    </span>
+                    {% else %}
+                    <span class="stock-status in-stock">
+                        <svg viewBox="0 0 24 24" width="16" height="16" style="display:inline;vertical-align:middle;">
+                            <path
+                                d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"
+                                fill="currentColor" />
+                        </svg>
+                        In Stock
+                    </span>
+                    {% endif %}
+                    {% else %}
+                    <span class="stock-status out-of-stock">
+                        <svg viewBox="0 0 24 24" width="16" height="16" style="display:inline;vertical-align:middle;">
+                            <path
+                                d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z"
+                                fill="currentColor" />
+                        </svg>
+                        Out of Stock
+                    </span>
+                    {% endif %}
+                </div>
+
+                <!-- Add to Cart Form -->
+                {% if product.is_in_stock %}
+                <form id="add-to-cart-form" action="{% url 'customers:cart_add' product.id %}" method="POST">
+                    {% csrf_token %}
+                    <input type="hidden" name="ref" value="{{ request.GET.ref|default:'' }}">
+
+                    <!-- Quantity Selector -->
+                    <div class="quantity-selector">
+                        <label>Quantity</label>
+                        <div class="quantity-input-group">
+                            <button type="button" class="qty-btn qty-minus" aria-label="Decrease quantity">−</button>
+                            <input type="number" name="quantity" value="1" min="1" max="{{ product.stock }}"
+                                class="qty-input">
+                            <button type="button" class="qty-btn qty-plus" aria-label="Increase quantity">+</button>
+                        </div>
+                    </div>
+
+                    <!-- Cart Actions -->
+                    <div class="cart-actions">
+                        <button type="button" class="btn btn-primary btn-lg"
+                            hx-post="{% url 'customers:cart_add' product.id %}" hx-include="#add-to-cart-form"
+                            hx-swap="none">
+                            <svg viewBox="0 0 24 24" width="20" height="20">
+                                <path
+                                    d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49c.08-.14.12-.31.12-.48 0-.55-.45-1-1-1H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"
+                                    fill="currentColor" />
+                            </svg>
+                            Add to Cart
+                        </button>
+                        <button type="submit" name="buy_now" value="true" class="btn btn-secondary btn-lg">
+                            Buy Now
+                        </button>
+                    </div>
+                </form>
+                {% else %}
+                <div class="cart-actions">
+                    <button class="btn btn-secondary btn-lg btn-disabled" disabled>
+                        Out of Stock
+                    </button>
+                </div>
+                {% endif %}
+
+                <!-- Wishlist Toggle -->
+                {% if user.is_authenticated %}
+                <div class="wishlist-action mt-4">
+                    <button id="wishlist-btn-{{ product.id }}"
+                        class="wishlist-toggle-btn {% if in_wishlist %}active{% endif %}"
+                        hx-post="{% url 'customers:wishlist_toggle' product.id %}" hx-target="this" hx-swap="outerHTML">
+                        <svg viewBox="0 0 24 24" width="20" height="20">
+                            <path
+                                d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"
+                                fill="{% if in_wishlist %}currentColor{% else %}none{% endif %}" stroke="currentColor"
+                                stroke-width="2" />
+                        </svg>
+                        {% if in_wishlist %}Remove from Wishlist{% else %}Add to Wishlist{% endif %}
+                    </button>
+                </div>
+                {% endif %}
+
+                <!-- Product Features -->
+                <div class="product-features mt-6">
+                    <div class="feature">
+                        <svg viewBox="0 0 24 24" width="20" height="20">
+                            <path
+                                d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"
+                                fill="currentColor" />
+                        </svg>
+                        <span>Secure Payment</span>
+                    </div>
+                    <div class="feature">
+                        <svg viewBox="0 0 24 24" width="20" height="20">
+                            <path
+                                d="M20 8h-3V4H3c-1.1 0-2 .9-2 2v11h2c0 1.66 1.34 3 3 3s3-1.34 3-3h6c0 1.66 1.34 3 3 3s3-1.34 3-3h2v-5l-3-4zM6 18.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm13.5-9l1.96 2.5H17V9.5h2.5zm-1.5 9c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"
+                                fill="currentColor" />
+                        </svg>
+                        <span>Fast Delivery</span>
+                    </div>
+                    <div class="feature">
+                        <svg viewBox="0 0 24 24" width="20" height="20">
+                            <path
+                                d="M12.5 6.9c1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-.53.12-1.03.3-1.48.54l1.47 1.47c.41-.17.91-.27 1.51-.27zM5.33 4.06L4.06 5.33 7.5 8.77c0 2.08 1.56 3.21 3.91 3.91l3.51 3.51c-.34.48-1.05.91-2.42.91-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c.96-.18 1.82-.55 2.45-1.12l2.22 2.22 1.27-1.27L5.33 4.06z"
+                                fill="currentColor" />
+                        </svg>
+                        <span>Easy Returns</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Product Tabs -->
+        <div class="product-tabs">
+            <div class="tabs-header">
+                <button class="tab-btn active" data-tab="description">Description</button>
+                <button class="tab-btn" data-tab="specifications">Specifications</button>
+                <button class="tab-btn" data-tab="reviews">Reviews ({{ product.get_rating_count }})</button>
+            </div>
+
+            <!-- Description Tab -->
+            <div class="tab-panel active" id="description">
+                <div class="product-description">
+                    {{ product.description|linebreaks }}
+                </div>
+            </div>
+
+            <!-- Specifications Tab -->
+            <div class="tab-panel" id="specifications">
+                {% with specs=product.get_specifications_dict %}
+                {% if specs %}
+                <table class="specs-table">
+                    {% for key, value in specs.items %}
+                    <tr>
+                        <th>{{ key }}</th>
+                        <td>{{ value }}</td>
+                    </tr>
+                    {% endfor %}
+                </table>
+                {% else %}
+                <p class="text-muted">No specifications available.</p>
+                {% endif %}
+                {% endwith %}
+            </div>
+
+            <!-- Reviews Tab -->
+            <div class="tab-panel" id="reviews">
+                <div class="reviews-section">
+                    <!-- Rating Summary -->
+                    {% if product.get_rating_count > 0 %}
+                    <div class="rating-summary">
+                        <div class="rating-average">
+                            <span class="rating-number">{{ product.get_average_rating }}</span>
+                            <div class="stars">{{ product.get_average_rating|star_rating }}</div>
+                            <span class="rating-total">{{ product.get_rating_count }} reviews</span>
+                        </div>
+                        <div class="rating-bars">
+                            {% for i in "54321" %}
+                            <div class="rating-bar-row">
+                                <span>{{ i }}★</span>
+                                <div class="rating-bar">
+                                    {% with count=rating_stats|get_item:i|default:0 %}
+                                    <div class="rating-bar-fill"
+                                        style="width: {% widthratio count product.get_rating_count 100 %}%"></div>
+                                    {% endwith %}
+                                </div>
+                                <span>{{ rating_stats|get_item:i|default:0 }}</span>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Write Review Form -->
+                    {% if can_review %}
+                    <div class="write-review">
+                        <h3>Write a Review</h3>
+                        <form hx-post="{% url 'customers:submit_review' product.id %}" hx-target="#reviews-list"
+                            hx-swap="innerHTML">
+                            {% csrf_token %}
+
+                            <div class="form-group">
+                                <label>Your Rating</label>
+                                <div class="star-rating-input">
+                                    {% for i in "54321" %}
+                                    <input type="radio" id="star{{ i }}" name="rating" value="{{ i }}" required>
+                                    <label for="star{{ i }}">★</label>
+                                    {% endfor %}
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="review-title">Review Title (Optional)</label>
+                                <input type="text" id="review-title" name="title" class="form-input"
+                                    placeholder="Sum up your review">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="review-comment">Your Review</label>
+                                <textarea id="review-comment" name="comment" class="form-textarea" rows="4" required
+                                    placeholder="Share your experience with this product"></textarea>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary">Submit Review</button>
+                        </form>
+                    </div>
+                    {% elif user_review %}
+                    <div class="user-review-notice">
+                        <p>You have already reviewed this product.</p>
+                    </div>
+                    {% elif not user.is_authenticated %}
+                    <div class="login-to-review">
+                        <p><a href="{% url 'customers:login' %}?next={{ request.path }}">Login</a> to write a review.
+                        </p>
+                    </div>
+                    {% endif %}
+
+                    <!-- Reviews List -->
+                    <div id="reviews-list">
+                        {% include 'products/partials/reviews_list.html' %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Related Products -->
+        {% if related_products %}
+        <section class="section">
+            <h2 class="section-title">Related Products</h2>
+            <div class="product-grid">
+                {% for product in related_products %}
+                {% include 'products/partials/product_card.html' %}
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
+        <!-- Recently Viewed -->
+        {% if recently_viewed %}
+        <section class="section">
+            <h2 class="section-title">Recently Viewed</h2>
+            <div class="product-grid">
+                {% for product in recently_viewed %}
+                {% include 'products/partials/product_card.html' %}
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

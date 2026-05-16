@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 text-center">
+            <div class="card shadow-sm">
+                <div class="card-body p-5">
+                    <div class="spinner-border text-primary mb-3" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <h3>Redirecting to GoPayFast...</h3>
+                    <p class="text-muted">Please wait while we transfer you to the secure payment gateway.</p>
+                    
+                    <form id="gopayfast-form" action="{{ gopayfast_url }}" method="POST">
+                        <input type="hidden" name="merchant_id" value="{{ merchant_id }}">
+                        <input type="hidden" name="order_id" value="{{ order.order_number }}">
+                        <input type="hidden" name="amount" value="{{ order.total_amount }}">
+                        <input type="hidden" name="currency" value="PKR">
+                        <input type="hidden" name="callback_url" value="{{ callback_url }}">
+                        
+                        <!-- Customer Details -->
+                        <input type="hidden" name="customer_name" value="{{ order.shipping_name }}">
+                        <input type="hidden" name="customer_email" value="{{ order.email }}">
+                        <input type="hidden" name="customer_phone" value="{{ order.phone }}">
+                        
+                        <noscript>
+                            <button type="submit" class="btn btn-primary mt-3">Click here if not redirected</button>
+                        </noscript>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Auto-submit form
+        setTimeout(function() {
+            document.getElementById('gopayfast-form').submit();
+        }, 1500);
+    });
+</script>
+{% endblock %}

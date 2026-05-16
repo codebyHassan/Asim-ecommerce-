@@ -1,0 +1,98 @@
+<!-- templates/products/partials/product_card.html -->
+{% load custom_filters %}
+
+<div class="product-card">
+    <div class="product-image-wrapper">
+        <a href="{{ product.get_absolute_url }}">
+            {% if product.image %}
+            <img src="{{ product.image.url }}" alt="{{ product.name }}" class="product-image" loading="lazy">
+            {% else %}
+            <div class="product-image-placeholder">
+                <svg viewBox="0 0 24 24" width="48" height="48">
+                    <path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z" fill="currentColor"/>
+                </svg>
+            </div>
+            {% endif %}
+        </a>
+
+        <!-- Product Labels -->
+        <div class="product-labels">
+            {% if product.is_new %}
+            <span class="label label-new">New</span>
+            {% endif %}
+            
+            {% if product.discount_percentage > 0 %}
+            <span class="label label-sale">-{{ product.discount_percentage }}%</span>
+            {% endif %}
+            
+            {% for label in product.labels.all %}
+            <span class="label" style="background-color: {{ label.color }}; color: {{ label.text_color }};">
+                {{ label.name }}
+            </span>
+            {% endfor %}
+            
+            {% if not product.is_in_stock %}
+            <span class="label label-out">Out of Stock</span>
+            {% endif %}
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="product-quick-actions">
+            <button class="quick-action-btn {% if product.id in wishlist_product_ids %}active{% endif %}"
+                    hx-post="{% url 'customers:wishlist_toggle' product.id %}"
+                    hx-swap="none"
+                    title="Add to Wishlist">
+                <svg viewBox="0 0 24 24" width="20" height="20">
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" 
+                          fill="{% if product.id in wishlist_product_ids %}currentColor{% else %}none{% endif %}" 
+                          stroke="currentColor" 
+                          stroke-width="2"/>
+                </svg>
+            </button>
+            <a href="{{ product.get_absolute_url }}" class="quick-action-btn" title="View Details">
+                <svg viewBox="0 0 24 24" width="20" height="20">
+                    <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z" fill="currentColor"/>
+                </svg>
+            </a>
+        </div>
+    </div>
+
+    <div class="product-info">
+        <div class="product-category">{{ product.category.name }}</div>
+        <h3 class="product-title">
+            <a href="{{ product.get_absolute_url }}">{{ product.name }}</a>
+        </h3>
+        
+        <div class="product-rating">
+            {{ product.get_average_rating|star_rating }}
+            <span class="rating-count">({{ product.get_rating_count }})</span>
+        </div>
+
+        <div class="product-price">
+            {% if product.discounted_price and product.discounted_price < product.price %}
+            <span class="price-current">{{ product.discounted_price|currency }}</span>
+            <span class="price-original">{{ product.price|currency }}</span>
+            {% else %}
+            <span class="price-current">{{ product.price|currency }}</span>
+            {% endif %}
+        </div>
+
+        {% if product.wholesale_price %}
+        <div class="wholesale-box" onclick="handleWholesaleClick('{{ product.id }}', '{{ product.moq }}')">
+            <div class="wholesale-header">
+                <span class="wholesale-label">Wholesale</span>
+                <span class="wholesale-price">{{ product.wholesale_price|currency }}</span>
+            </div>
+            <div class="wholesale-moq">MOQ: {{ product.moq }}+ units</div>
+            <div class="wholesale-savings">Save {{ product.price|subtract:product.wholesale_price|currency }} per unit</div>
+        </div>
+        {% endif %}
+
+        <button class="btn btn-primary btn-sm add-to-cart-btn"
+                hx-post="{% url 'customers:cart_add' product.id %}"
+                hx-swap="none"
+                hx-vals='{"quantity": 1}'>
+            Add to Cart
+        </button>
+    </div>
+</div>

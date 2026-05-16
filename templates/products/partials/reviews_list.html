@@ -1,0 +1,61 @@
+{% load custom_filters %}
+
+{% if reviews %}
+    {% for review in reviews %}
+    <div class="review-card" itemprop="review" itemscope itemtype="https://schema.org/Review">
+        <div class="review-header">
+            <div class="review-rating" itemprop="reviewRating" itemscope itemtype="https://schema.org/Rating">
+                <meta itemprop="ratingValue" content="{{ review.rating }}">
+                <span class="stars">{{ review.rating|star_rating }}</span>
+            </div>
+            <span class="review-date" itemprop="datePublished" content="{{ review.created_at|date:'Y-m-d' }}">
+                {{ review.created_at|date:"M d, Y" }}
+            </span>
+        </div>
+        
+        <div class="review-meta">
+            <span class="review-author" itemprop="author">{{ review.user.first_name|default:review.user.username }}</span>
+            {% if review.is_verified_purchase %}
+            <span class="verified-badge">
+                <svg viewBox="0 0 24 24" width="14" height="14">
+                    <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" fill="currentColor"/>
+                </svg>
+                Verified Purchase
+            </span>
+            {% endif %}
+        </div>
+        
+        {% if review.title %}
+        <h4 class="review-title">{{ review.title }}</h4>
+        {% endif %}
+        
+        <div class="review-content" itemprop="reviewBody">
+            {{ review.comment|linebreaks }}
+        </div>
+    </div>
+    {% endfor %}
+
+    <!-- Pagination -->
+    {% if reviews.has_other_pages %}
+    <div class="reviews-pagination">
+        {% if reviews.has_previous %}
+        <button class="page-btn" 
+                hx-get="?reviews_page={{ reviews.previous_page_number }}" 
+                hx-target=".reviews-list">Previous</button>
+        {% endif %}
+        
+        <span class="page-info">Page {{ reviews.number }} of {{ reviews.paginator.num_pages }}</span>
+        
+        {% if reviews.has_next %}
+        <button class="page-btn" 
+                hx-get="?reviews_page={{ reviews.next_page_number }}" 
+                hx-target=".reviews-list">Next</button>
+        {% endif %}
+    </div>
+    {% endif %}
+
+{% else %}
+    <div class="no-reviews">
+        <p>No reviews yet. Be the first to review this product!</p>
+    </div>
+{% endif %}

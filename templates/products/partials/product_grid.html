@@ -1,0 +1,44 @@
+<!-- templates/products/partials/product_grid.html -->
+{% load custom_filters %}
+
+{% if products %}
+<div class="product-grid">
+    {% for product in products %}
+        {% include 'products/partials/product_card.html' %}
+    {% endfor %}
+</div>
+
+{% include 'pagination.html' with page_obj=products %}
+
+{% else %}
+<div class="empty-state">
+    <svg viewBox="0 0 24 24" width="64" height="64" class="empty-icon">
+        <path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" fill="currentColor"/>
+    </svg>
+    <h3>No products found</h3>
+    <p>Try adjusting your search or filter criteria</p>
+    <a href="{% url 'customers:product_list' %}" class="btn btn-primary">View All Products</a>
+</div>
+{% endif %}
+
+<style>
+.empty-state {
+    text-align: center;
+    padding: var(--spacing-16);
+    color: var(--color-gray-500);
+}
+
+.empty-icon {
+    margin-bottom: var(--spacing-4);
+    color: var(--color-gray-300);
+}
+
+.empty-state h3 {
+    margin-bottom: var(--spacing-2);
+    color: var(--color-gray-700);
+}
+
+.empty-state p {
+    margin-bottom: var(--spacing-6);
+}
+</style>

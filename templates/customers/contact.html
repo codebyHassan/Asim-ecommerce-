@@ -1,0 +1,284 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ page_title }} | {{ site_settings.site_name }}{% endblock %}
+
+{% block content %}
+<main class="contact-page">
+    <!-- Hero Section -->
+    <section class="contact-hero animate-on-scroll">
+        <div class="container text-center">
+            <h1 class="display-4 font-bold gradient-text">Get in Touch</h1>
+            <p class="lead text-muted max-w-2xl mx-auto">
+                Have questions about our products or partnership programs? Our team is here to help you every step of the way.
+            </p>
+        </div>
+    </section>
+
+    <section class="contact-content py-12">
+        <div class="container">
+            <div class="grid contact-grid">
+                <!-- Contact Information -->
+                <div class="contact-info-cards animate-left">
+                    <div class="info-card">
+                        <div class="info-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                            </svg>
+                        </div>
+                        <h3>Phone Support</h3>
+                        <p>{{ site_settings.contact_phone|default:"+91 123 456 7890" }}</p>
+                        <p class="text-sm text-muted">Mon - Sat: 9am - 6pm</p>
+                    </div>
+
+                    <div class="info-card">
+                        <div class="info-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                                <polyline points="22,6 12,13 2,6"></polyline>
+                            </svg>
+                        </div>
+                        <h3>Email Us</h3>
+                        <p>{{ site_settings.contact_email|default:"hello@modernshop.com" }}</p>
+                        <p class="text-sm text-muted">Estimated response: 2h</p>
+                    </div>
+
+                    <div class="info-card">
+                        <div class="info-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                                <circle cx="12" cy="10" r="3"></circle>
+                            </svg>
+                        </div>
+                        <h3>Visit Our Office</h3>
+                        <p>123 Business Parkway, Tech City, IN 560001</p>
+                    </div>
+
+               
+                </div>
+
+                <!-- Contact Form -->
+                <div class="contact-form-wrapper animate-right">
+                    <div class="contact-card glass-card p-10">
+                        <div class="form-header mb-8">
+                            <h2 class="h3 font-bold animate-title mb-2">Send a Message</h2>
+                            <p class="text-muted text-sm">We'll get back to you within 24 hours.</p>
+                        </div>
+                        
+                        <form method="POST" action="{% url 'customers:contact' %}" class="staggered-form">
+                            {% csrf_token %}
+                            <div class="form-row mb-6">
+                                <div class="floating-group">
+                                    {{ form.name }}
+                                    <label class="floating-label">{{ form.name.label }}</label>
+                                    <div class="focus-line"></div>
+                                    {{ form.name.errors }}
+                                </div>
+                                <div class="floating-group">
+                                    {{ form.email }}
+                                    <label class="floating-label">{{ form.email.label }}</label>
+                                    <div class="focus-line"></div>
+                                    {{ form.email.errors }}
+                                </div>
+                            </div>
+                            
+                            <div class="floating-group mb-6">
+                                {{ form.subject }}
+                                <label class="floating-label">{{ form.subject.label }}</label>
+                                <div class="focus-line"></div>
+                                {{ form.subject.errors }}
+                            </div>
+                            
+                            <div class="floating-group mb-8">
+                                {{ form.message }}
+                                <label class="floating-label">{{ form.message.label }}</label>
+                                <div class="focus-line"></div>
+                                {{ form.message.errors }}
+                            </div>
+                            
+                            <button type="submit" class="btn btn-premium-pill w-full justify-center py-4 btn-ripple group">
+                                <span>Send Message</span>
+                                <svg viewBox="0 0 24 24" width="20" height="20" class="ms-2 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" fill="none" stroke="currentColor" stroke-width="2">
+                                    <line x1="22" y1="2" x2="11" y2="13"></line>
+                                    <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                                </svg>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Location Map Section -->
+    <section class="location-section py-12 animate-up">
+        <div class="container">
+            <h2 class="h2 font-bold mb-8 text-center section-title">Our Location</h2>
+            <div class="map-container rounded-2xl overflow-hidden glass-card shadow-lg">
+                <iframe 
+                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3888.762907402636!2d77.59202!3d12.97159!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMTLCsDU4JzE3LjciTiA3N8KwMzUnMzEuMyJF!5e0!3m2!1sen!2sin!4v1624360000000!5m2!1sen!2sin" 
+                    width="100%" 
+                    height="450" 
+                    style="border:0;" 
+                    allowfullscreen="" 
+                    loading="lazy"
+                    class="grayscale hover:grayscale-0 transition-all duration-700"
+                ></iframe>
+            </div>
+        </div>
+    </section>
+</main>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+/* Contact Page Specific Animations */
+.animate-on-scroll {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.animate-on-scroll.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.contact-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr;
+    gap: 40px;
+}
+
+@media (max-width: 991px) {
+    .contact-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.info-card {
+    background: white;
+    padding: 30px;
+    border-radius: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    transition: all 0.3s ease;
+    border: 1px solid rgba(0,0,0,0.05);
+}
+
+.info-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.1);
+    border-color: var(--primary-color);
+}
+
+.info-icon {
+    width: 50px;
+    height: 50px;
+    background: rgba(99, 102, 241, 0.1);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--primary-color);
+    margin-bottom: 20px;
+}
+
+.info-icon svg {
+    width: 24px;
+    height: 24px;
+}
+
+.contact-card {
+    height: 100%;
+}
+
+.map-container {
+    height: 450px;
+}
+
+.animate-left { animation: slideInLeft 1s ease-out; }
+.animate-right { animation: slideInRight 1s ease-out; }
+.animate-up { animation: fadeInUp 1s ease-out; }
+
+@keyframes slideInLeft {
+    from { opacity: 0; transform: translateX(-50px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes slideInRight {
+    from { opacity: 0; transform: translateX(50px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(50px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.staggered-form .form-group {
+    opacity: 0;
+    animation: fadeIn 0.5s ease forwards;
+}
+
+.staggered-form .form-group:nth-child(1) { animation-delay: 0.2s; }
+.staggered-form .form-group:nth-child(2) { animation-delay: 0.4s; }
+.staggered-form .form-group:nth-child(3) { animation-delay: 0.6s; }
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Button Ripple Effect */
+.btn-ripple {
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-ripple:after {
+    content: "";
+    background: rgba(255, 255, 255, 0.3);
+    display: block;
+    position: absolute;
+    border-radius: 50%;
+    padding-top: 240%;
+    padding-left: 240%;
+    margin-top: -120%;
+    margin-left: -120%;
+    opacity: 0;
+    transition: all 1s;
+}
+
+.btn-ripple:active:after {
+    padding-top: 0;
+    padding-left: 0;
+    margin-top: 0;
+    margin-left: 0;
+    opacity: 1;
+    transition: 0s;
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const observerOptions = {
+        threshold: 0.1
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+            }
+        });
+    }, observerOptions);
+
+    document.querySelectorAll('.animate-on-scroll').forEach(el => {
+        observer.observe(el);
+    });
+});
+</script>
+{% endblock %}

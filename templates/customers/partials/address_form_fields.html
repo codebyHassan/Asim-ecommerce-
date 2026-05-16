@@ -1,0 +1,50 @@
+<div class="form-row">
+    <div class="form-group">
+        <label for="{{ address_form.full_name.id_for_label }}">Full Name *</label>
+        {{ address_form.full_name }}
+        {{ address_form.full_name.errors }}
+    </div>
+    <div class="form-group">
+        <label for="{{ address_form.phone.id_for_label }}">Phone *</label>
+        {{ address_form.phone }}
+        {{ address_form.phone.errors }}
+    </div>
+</div>
+
+<div class="form-group">
+    <label for="{{ address_form.address_line1.id_for_label }}">Address Line 1 *</label>
+    {{ address_form.address_line1 }}
+    {{ address_form.address_line1.errors }}
+</div>
+
+<div class="form-group">
+    <label for="{{ address_form.address_line2.id_for_label }}">Address Line 2</label>
+    {{ address_form.address_line2 }}
+    {{ address_form.address_line2.errors }}
+</div>
+
+<div class="form-row">
+    <div class="form-group">
+        <label for="{{ address_form.city.id_for_label }}">City *</label>
+        {{ address_form.city }}
+        {{ address_form.city.errors }}
+    </div>
+    <div class="form-group">
+        <label for="{{ address_form.state.id_for_label }}">State *</label>
+        {{ address_form.state }}
+        {{ address_form.state.errors }}
+    </div>
+    <div class="form-group">
+        <label for="{{ address_form.postal_code.id_for_label }}">PIN Code *</label>
+        {{ address_form.postal_code }}
+        {{ address_form.postal_code.errors }}
+    </div>
+</div>
+
+<div class="form-row">
+    <div class="form-group">
+        <label for="{{ address_form.country.id_for_label }}">Country</label>
+        {{ address_form.country }}
+        {{ address_form.country.errors }}
+    </div>
+</div>

@@ -1,0 +1,105 @@
+<!-- templates/customers/order_history.html -->
+{% extends 'base.html' %}
+{% load static %}
+{% load custom_filters %}
+
+{% block content %}
+<div class="order-history-page">
+    <div class="container">
+
+        <!-- Breadcrumbs -->
+        <nav class="breadcrumbs mb-6 animate-fade-in">
+            <a href="{% url 'customers:home' %}">Home</a>
+            <span class="divider">/</span>
+            <a href="{% url 'customers:dashboard' %}">Dashboard</a>
+            <span class="divider">/</span>
+            <span class="current">Order History</span>
+        </nav>
+
+        <div class="dashboard-layout">
+            <!-- Sidebar -->
+            {% include 'customers/partials/dashboard_sidebar.html' %}
+
+            <!-- Main Content -->
+            <div class="dashboard-content animate-fade-up">
+                <div class="dashboard-header">
+                    <h1 class="dashboard-title">Order History</h1>
+                    <p class="text-muted">Track and manage your previous purchases.</p>
+                </div>
+
+                <!-- Status Filter -->
+                <div class="order-filters stagger-1">
+                    <a href="{% url 'customers:order_history' %}"
+                        class="filter-btn {% if not status_filter %}active{% endif %}">All</a>
+                    {% for status_code, status_name in status_choices %}
+                    <a href="?status={{ status_code }}"
+                        class="filter-btn {% if status_filter == status_code %}active{% endif %}">
+                        {{ status_name }}
+                    </a>
+                    {% endfor %}
+                </div>
+
+                {% if orders %}
+                <div class="orders-table-wrapper stagger-2">
+                    <table class="orders-table">
+                        <thead>
+                            <tr>
+                                <th>Order</th>
+                                <th>Date</th>
+                                <th>Total</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for order in orders %}
+                            <tr class="animate-fade-in"
+                                style="animation-delay: {{ forloop.counter|add:2|multiply:0.05 }}s">
+                                <td data-label="Order">
+                                    <a href="{% url 'customers:order_detail' order.order_number %}"
+                                        class="font-bold text-primary">
+                                        #{{ order.order_number }}
+                                    </a>
+                                </td>
+                                <td data-label="Date">{{ order.created_at|date:"M j, Y" }}</td>
+                                <td data-label="Total">{{ order.total_amount|currency }}</td>
+                                <td data-label="Status">
+                                    <span class="status-badge {{ order.get_status_display_class }}">
+                                        {{ order.get_status_display }}
+                                    </span>
+                                </td>
+                                <td data-label="Actions">
+                                    <div class="table-actions">
+                                        <a href="{% url 'customers:order_detail' order.order_number %}"
+                                            class="btn btn-sm btn-outline">View Details</a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                <div class="mt-8 stagger-3">
+                    {% include 'pagination.html' with page_obj=orders %}
+                </div>
+
+                {% else %}
+                <div class="no-orders-message animate-fade-up stagger-2">
+                    <div class="mb-4">
+                        <svg viewBox="0 0 24 24" width="64" height="64" class="text-gray-300 mx-auto">
+                            <path
+                                d="M19 3h-4.18C14.4 1.84 13.3 1 12 1c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm2 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"
+                                fill="currentColor" />
+                        </svg>
+                    </div>
+                    <p>You haven't placed any orders yet.</p>
+                    <a href="{% url 'customers:product_list' %}" class="btn btn-primary">Start Shopping</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

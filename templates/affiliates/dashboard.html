@@ -1,0 +1,200 @@
+<!-- templates/affiliates/dashboard.html -->
+{% extends 'affiliates/base_affiliate.html' %}
+{% load humanize %}
+
+{% block affiliate_content %}
+<div class="affiliate-dashboard">
+    <!-- KPI Cards -->
+    <div class="kpi-grid">
+        <div class="kpi-card">
+            <div class="kpi-icon kpi-icon-clicks">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+                </svg>
+            </div>
+            <div class="kpi-info">
+                <span class="kpi-label">Total Clicks</span>
+                <span class="kpi-value">{{ total_clicks|intcomma }}</span>
+            </div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-icon kpi-icon-orders">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
+                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+                </svg>
+            </div>
+            <div class="kpi-info">
+                <span class="kpi-label">Total Sales</span>
+                <span class="kpi-value">{{ total_sales|intcomma }}</span>
+            </div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-icon kpi-icon-conversion">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/>
+                </svg>
+            </div>
+            <div class="kpi-info">
+                <span class="kpi-label">Conversion Rate</span>
+                <span class="kpi-value">{{ conversion_rate }}%</span>
+            </div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-icon kpi-icon-earnings">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                </svg>
+            </div>
+            <div class="kpi-info">
+                <span class="kpi-label">Total Earnings</span>
+                <span class="kpi-value">₨ {{ total_earnings|intcomma }}</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Commission Breakdown -->
+    <div class="commission-breakdown">
+        <div class="commission-item pending">
+            <span class="commission-label">Pending</span>
+            <span class="commission-value">₨ {{ pending_commission|intcomma }}</span>
+        </div>
+        <div class="commission-item approved">
+            <span class="commission-label">Approved</span>
+            <span class="commission-value">₨ {{ approved_commission|intcomma }}</span>
+        </div>
+        <div class="commission-item paid">
+            <span class="commission-label">Paid</span>
+            <span class="commission-value">₨ {{ paid_commission|intcomma }}</span>
+        </div>
+    </div>
+
+    <!-- Chart Section -->
+    <div class="affiliate-card">
+        <div class="affiliate-card-header">
+            <h2 class="affiliate-card-title">Weekly Performance</h2>
+            <div class="chart-controls">
+                <button class="chart-btn active" data-days="7">7 Days</button>
+                <button class="chart-btn" data-days="14">14 Days</button>
+                <button class="chart-btn" data-days="30">30 Days</button>
+            </div>
+        </div>
+        <div class="affiliate-card-body">
+            <canvas id="performanceChart" height="280"></canvas>
+        </div>
+    </div>
+
+    <!-- Recent Referrals Table -->
+    <div class="affiliate-card">
+        <div class="affiliate-card-header">
+            <h2 class="affiliate-card-title">Recent Sales</h2>
+            <a href="{% url 'affiliates:earnings' %}" class="view-all-link">View All →</a>
+        </div>
+        <div class="affiliate-card-body">
+            {% if recent_sales %}
+            <div class="table-responsive">
+                <table class="affiliate-table">
+                    <thead>
+                        <tr>
+                            <th>Order</th>
+                            <th>Amount</th>
+                            <th>Commission</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for sale in recent_sales %}
+                        <tr>
+                            <td><strong>{{ sale.order.order_number }}</strong></td>
+                            <td>₨ {{ sale.sale_amount|intcomma }}</td>
+                            <td>₨ {{ sale.commission.amount|intcomma }}</td>
+                            <td>
+                                <span class="status-badge status-{{ sale.commission.status }}">
+                                    {{ sale.commission.get_status_display }}
+                                </span>
+                            </td>
+                            <td>{{ sale.created_at|date:"M d, Y" }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <p>No sales yet. Share your affiliate links to start earning!</p>
+                <a href="{% url 'affiliates:links' %}" class="btn btn-primary">Get Your Links</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+    const ctx = document.getElementById('performanceChart').getContext('2d');
+    let chart;
+
+    function loadChartData(days) {
+        fetch(`{% url 'affiliates:chart_data' %}?days=${days}`)
+            .then(r => r.json())
+            .then(data => {
+                if (chart) chart.destroy();
+                chart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: data.labels,
+                        datasets: [
+                            {
+                                label: 'Clicks',
+                                data: data.clicks,
+                                backgroundColor: 'rgba(16, 185, 129, 0.7)',
+                                borderColor: 'rgb(16, 185, 129)',
+                                borderWidth: 1,
+                                borderRadius: 6,
+                            },
+                            {
+                                label: 'Sales',
+                                data: data.sales,
+                                backgroundColor: 'rgba(99, 102, 241, 0.7)',
+                                borderColor: 'rgb(99, 102, 241)',
+                                borderWidth: 1,
+                                borderRadius: 6,
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'top' },
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: { precision: 0 },
+                                grid: { color: 'rgba(0,0,0,0.05)' },
+                            },
+                            x: {
+                                grid: { display: false },
+                            }
+                        }
+                    }
+                });
+            });
+    }
+
+    // Initial load
+    loadChartData(7);
+
+    // Button controls
+    document.querySelectorAll('.chart-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('.chart-btn').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            loadChartData(this.dataset.days);
+        });
+    });
+</script>
+{% endblock %}

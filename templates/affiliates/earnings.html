@@ -1,0 +1,57 @@
+<!-- templates/affiliates/earnings.html -->
+{% extends 'affiliates/base_affiliate.html' %}
+{% load humanize %}
+
+{% block affiliate_content %}
+<div class="affiliate-card">
+    <div class="affiliate-card-header">
+        <h2 class="affiliate-card-title">Commission History</h2>
+        <div class="filter-tabs">
+            <a href="{% url 'affiliates:earnings' %}" class="filter-tab {% if not status_filter %}active{% endif %}">All</a>
+            <a href="?status=pending" class="filter-tab {% if status_filter == 'pending' %}active{% endif %}">Pending</a>
+            <a href="?status=approved" class="filter-tab {% if status_filter == 'approved' %}active{% endif %}">Approved</a>
+            <a href="?status=paid" class="filter-tab {% if status_filter == 'paid' %}active{% endif %}">Paid</a>
+        </div>
+    </div>
+    <div class="affiliate-card-body">
+        {% if commissions %}
+        <div class="table-responsive">
+            <table class="affiliate-table">
+                <thead>
+                    <tr>
+                        <th>Order</th>
+                        <th>Sale Amount</th>
+                        <th>Rate</th>
+                        <th>Commission</th>
+                        <th>Status</th>
+                        <th>Payable After</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c in commissions %}
+                    <tr>
+                        <td><strong>{{ c.sale.order.order_number }}</strong></td>
+                        <td>₨ {{ c.sale.sale_amount|intcomma }}</td>
+                        <td>{{ c.rate }}%</td>
+                        <td>₨ {{ c.amount|intcomma }}</td>
+                        <td>
+                            <span class="status-badge status-{{ c.status }}">
+                                {{ c.get_status_display }}
+                            </span>
+                        </td>
+                        <td>{{ c.payable_after|date:"M d, Y" }}</td>
+                        <td>{{ c.created_at|date:"M d, Y" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <p>No commissions found{% if status_filter %} with status "{{ status_filter }}"{% endif %}.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
